@@ -1,12 +1,12 @@
 # Visão do produto
 
-Status: Draft. Versão 0.3, 21/12/2026.
+Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
 
 ## Contexto
 
 O enunciado descreve o negócio em uma frase: "Um comerciante precisa controlar o seu fluxo de caixa diário com os lançamentos (débitos e créditos), também precisa de um relatório que disponibilize o saldo diário consolidado" (ENU-DS).
 
-Ele não informa o ramo, o porte, o volume de lançamentos, como o controle é feito hoje nem quantos comerciantes existem. As lacunas que afetam o produto são tratadas por decisões do projeto, registradas no [diário](../governance/project-journal.md#decisões-de-produto), ou continuam abertas em [assumptions.md](assumptions.md).
+Ele não informa o ramo, o porte, o volume de lançamentos, como o controle é feito hoje nem quantos comerciantes existem. As lacunas que afetam o produto são tratadas por decisões do projeto, reunidas no [registro de decisões](assumptions.md#registro-de-decisões), ou continuam abertas em [assumptions.md](assumptions.md).
 
 ## Problema
 
@@ -39,7 +39,7 @@ O comerciante é o único usuário citado no enunciado. O projeto decidiu atende
 
 ## Objetivos de negócio
 
-O enunciado não lista objetivos de negócio. Todos abaixo são derivados e serão aprovados com a homologação do PRD.
+O enunciado não lista objetivos de negócio. Todos abaixo são derivados, receberam parecer favorável da revisão independente e aguardam aprovação formal ([item 9](assumptions.md#itens-submetidos-à-homologação)).
 
 | ID | Objetivo | Origem |
 | --- | --- | --- |
@@ -53,9 +53,10 @@ O enunciado não lista objetivos de negócio. Todos abaixo são derivados e ser�
 | Indicador | Alvo | Objetivo | Natureza do alvo |
 | --- | --- | --- | --- |
 | Registro de lançamentos com o consolidado fora do ar | Continua funcionando | OBJ-003 | Explícito (RNF-001) |
-| Perda de consultas a 50 por segundo | No máximo 5% | OBJ-004 | Número explícito (RNF-002, RNF-003), aplicado a consultas por DEC-012 |
-| Lançamentos confirmados que faltam ou se repetem no saldo, após a atualização | Zero | OBJ-002 | Derivado (RNF-004) |
-| Atraso de consolidação em operação normal | Até 5 segundos, meta inicial | OBJ-002 | Decisão do projeto (DEC-013), a validar por medição |
+| Perda de consultas a 50 por segundo | No máximo 5% | OBJ-004 | Número explícito (RNF-002, RNF-003), aplicado a consultas por DEC-012 e medido conforme DEC-025 |
+| Lançamentos e estornos confirmados que faltam ou se repetem no histórico | Zero | OBJ-001 | Derivado (RNF-004) |
+| Diferença entre o consolidado atualizado e as movimentações efetivas, em totais, resultado ou saldo | Zero | OBJ-002 | Derivado (RNF-004), com DEC-016 |
+| Atraso de consolidação em operação normal | Até 5 segundos, meta inicial | OBJ-002 | Decisão do projeto (DEC-013, DEC-024), a validar por medição |
 
 Indicadores de adoção, economia de tempo ou receita não foram propostos: não há dado que os sustente.
 

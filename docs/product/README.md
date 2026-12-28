@@ -12,6 +12,12 @@ Cash Flow Platform é a denominação atribuída ao produto no contexto deste pr
 
 **Responsável pelo projeto:** Rogério Lamarques.
 
+**Situação da baseline:** Draft, candidata revisada à versão 1.0, de
+28/12/2026. Ela incorpora as decisões DEC-018 a DEC-029. A revisão
+técnica independente foi concluída com parecer favorável. A homologação
+formal depende da aprovação do responsável. A situação de cada item está em
+[itens submetidos à homologação](assumptions.md#itens-submetidos-à-homologação).
+
 ## 2. Objetivos da documentação
 
 - Estabelecer uma compreensão clara do problema de negócio.
@@ -90,14 +96,18 @@ classificadas conforme os identificadores abaixo.
 | `F01` | Direcionamento da descoberta de produto | Definição interna do projeto, 21/12/2026 |
 | `F01.1` | Decisões relacionadas às questões QST-001 a QST-006 | Definições de produto, 21/12/2026 |
 | `F01.2` | Decisões relacionadas às questões QST-009, QST-016 e QST-017 | Definições de produto, 21/12/2026 |
+| `F01.3` | Saneamento documental e preparação da versão 1.0 | Definição interna do projeto, 28/12/2026 |
+| `F01.4` | Decisões sobre os itens submetidos à homologação | Definições de produto, 28/12/2026 |
 
-As referências internas `F01`, `F01.1` e `F01.2` identificam
+As referências internas `F01` e `F01.1` a `F01.4` identificam
 direcionamentos e decisões do projeto, não constituindo
 exigências estabelecidas pela Verity.
 
 Os resultados dessas definições estão refletidos nos
 documentos de produto e devem ser interpretados em conjunto
 com as respectivas premissas, regras de negócio e requisitos.
+O texto de cada decisão está no
+[registro de decisões](assumptions.md#registro-de-decisões).
 
 ## 6. Classificação das informações
 

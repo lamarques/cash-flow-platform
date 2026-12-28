@@ -1,17 +1,19 @@
-# Premissas, hipóteses e questões em aberto
+# Premissas, decisões e questões em aberto
 
-Status: Draft. Versão 0.3, 21/12/2026.
+Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
 
-QST-001 a QST-006, QST-008, QST-009, QST-016 e QST-017 foram decididas por Rogério em 21/12/2026. As demais recomendações são propostas da IA para discussão, sem aprovação.
+Este documento separa o que foi decidido, o que ainda depende de conferência e o que não foi validado. Recomendação não é decisão, e hipótese não é fato.
 
 ## Premissas
+
+Aprovadas por Rogério em 28/12/2026: PRE-001, PRE-002 e PRE-004 em DEC-018, PRE-003 em DEC-020, PRE-005 em DEC-029 e PRE-006 em DEC-019. A aprovação torna a premissa válida para o projeto, sem comprová-la com usuários.
 
 | ID | Premissa | Por que adotamos | Se estiver errada |
 | --- | --- | --- | --- |
 | PRE-001 | Crédito é entrada e débito é saída | É o sentido do extrato bancário. O enunciado não define, e a contabilidade usa o sentido inverso para a conta caixa | O sinal de todos os saldos se inverte |
 | PRE-002 | O valor é sempre positivo, e o tipo define o sentido | Evita duas formas de registrar a mesma saída | Muda a validação do registro |
 | PRE-003 | Existe só uma moeda, o real | O enunciado está em português e não cita moeda | O saldo precisaria ser separado por moeda |
-| PRE-004 | A mesma pessoa registra e consulta | O enunciado atribui as duas necessidades ao comerciante | Seriam necessários perfis de acesso |
+| PRE-004 | A mesma pessoa registra e consulta | O enunciado atribui as duas necessidades ao comerciante | Seriam necessários perfis de acesso, que ficam fora desta entrega |
 | PRE-005 | Quem avalia executa a solução na própria máquina, sem contratar serviços | O README precisa explicar "como rodar localmente" (ENU-RT) | Mudam as instruções de execução |
 | PRE-006 | O saldo de cada comerciante começa em zero, e dinheiro já existente entra como um crédito | Evita uma funcionalidade de saldo inicial que o enunciado não pede | Seria preciso informar um saldo de abertura. Com a premissa, o crédito inicial aparece no total de créditos do primeiro dia |
 
@@ -23,79 +25,122 @@ Decidir com base em uma hipótese não a comprova. Continua sem haver validaçã
 | --- | --- | --- | --- |
 | HIP-001 | O comerciante quer saber quanto dinheiro tem ao fim do dia, não só o resultado do dia | Adotada em DEC-007, sem validação com usuários | QST-001 |
 | HIP-002 | Parar o registro custa mais ao comerciante do que parar o relatório | O texto de ENU-NF aponta nessa direção, sem explicar o motivo | OBJ-003 |
-| HIP-003 | Um pequeno atraso no saldo é aceitável, desde que visível | Atraso de até 5 segundos adotado em DEC-013. O aviso no relatório depende de QST-019 | QST-006, QST-019 |
+| HIP-003 | Um pequeno atraso no saldo é aceitável, desde que visível | Atraso de até 5 segundos adotado em DEC-013. A indicação da última atualização foi adotada em DEC-028 | QST-006, QST-019 |
 | HIP-004 | O comerciante precisa ver os lançamentos para conferir o saldo e localizar o que estornar | Adotada em DEC-014, sem validação com usuários | QST-009 |
 | HIP-005 | Erros de registro acontecem e precisam de correção | Adotada em DEC-010, sem validação com usuários | QST-003 |
 | HIP-006 | Parte dos lançamentos é registrada depois do dia em que ocorreu | Adotada em DEC-011, sem validação com usuários | QST-004 |
 
+## Registro de decisões
+
+Decisões de produto tomadas por Rogério Lamarques. São escolhas do projeto, não exigências da Verity. DEC-001 a DEC-006 tratam só da condução interna do trabalho e não afetam o produto.
+
+| ID | Decisão | Questão | Fonte |
+| --- | --- | --- | --- |
+| DEC-007 | O consolidado apresenta saldo anterior, total de créditos, total de débitos, resultado do dia e saldo acumulado ao final do dia | QST-001 | F01.1 |
+| DEC-008 | O produto atende vários comerciantes, com isolamento dos dados financeiros | QST-002 | F01.1 |
+| DEC-009 | Cadastro e gestão de comerciantes pertencem a um domínio externo. A plataforma não cria, altera nem gerencia comerciantes. Protocolo, tecnologia e autenticação não foram definidos | QST-002 | F01.1 |
+| DEC-010 | A correção é um estorno na data efetiva do lançamento original, que é preservado e referenciado | QST-003 | F01.1 |
+| DEC-011 | São aceitos lançamentos na data atual e em datas anteriores, nunca futuras. Data efetiva e momento do registro são distintos. O fechamento definitivo de caixa fica fora do escopo | QST-004 | F01.1 |
+| DEC-012 | O limite de 5% de perda se aplica só às consultas ao consolidado diário. É interpretação do projeto | QST-005 | F01.1 |
+| DEC-013 | Meta inicial de até 5 segundos entre a confirmação do lançamento e sua presença no saldo, em condições normais. Será validada por medição e pode ser revista com evidências e aprovação | QST-006 | F01.1 |
+| DEC-014 | A consulta de lançamentos aceita um período ou um único dia. Mostra identificador, tipo, valor, data efetiva, data e hora do registro, descrição, situação e a referência entre original e estorno. O histórico fica disponível em qualquer situação, com isolamento por comerciante. O relatório consolidado permanece diário | QST-009, QST-008 | F01.2 |
+| DEC-015 | O estorno é integral e único por lançamento original. Não há estorno parcial nem estorno de estorno. O original não é alterado nem excluído. Um estorno indevido é corrigido com um novo lançamento | QST-016 | F01.2 |
+| DEC-016 | Os totais representam movimentações efetivas. Lançamento estornado e seu estorno não entram nos totais de créditos e débitos, e ambos ficam no histórico. Vale para créditos e débitos | QST-017 | F01.2 |
+| DEC-017 | A documentação de produto é pública e autossuficiente. O diário do projeto é artefato interno de trabalho | QST-012 | F01.3 |
+| DEC-018 | Crédito representa entrada, e débito representa saída. O valor é sempre positivo. Não haverá gestão de perfis diferenciados nesta entrega | Item 1 | F01.4 |
+| DEC-019 | O saldo parte de zero. Valores existentes antes do uso podem ser registrados como crédito inicial. É uma simplificação reconhecida do MVP | Item 2 | F01.4 |
+| DEC-020 | Exclusivamente BRL, com duas casas decimais. Valor com precisão superior é recusado, para evitar arredondamento silencioso | Item 3 | F01.4 |
+| DEC-021 | America/Sao_Paulo é a referência para determinar a data de negócio | QST-018, item 4 | F01.4 |
+| DEC-022 | Tipo e valor são obrigatórios. Sem data efetiva, vale a atual. A descrição é opcional. O estorno mostra o mesmo valor e o tipo oposto, que é informação do histórico e não participação nos totais | QST-014, item 5 | F01.4 |
+| DEC-023 | O reenvio da mesma operação, com os mesmos dados, devolve o resultado original. A mesma identificação de operação com dados diferentes produz conflito. Operações distintas com dados iguais são admitidas, se válidas. A integridade financeira é requisito formal (RNF-004) | QST-013, item 6 | F01.4 |
+| DEC-024 | A meta inicial de até 5 segundos em condições normais é mantida, sem percentil neste momento. As condições de medição serão definidas na arquitetura | Item 7 | F01.4 |
+| DEC-025 | A perda é medida por 5 minutos, com 50 consultas válidas por segundo. Timeout, recusa indevida de consulta válida e erro do serviço são perdas. Resposta financeiramente incorreta é falha de integridade, com tolerância zero | QST-020, item 8 | F01.4 |
+| DEC-026 | As justificativas são aprovadas como análises de apoio, distintas das decisões formais | Item 10 | F01.4 |
+| DEC-027 | As exclusões de escopo são aprovadas, inclusive a ausência de interface visual nesta entrega | QST-007, item 11 | F01.4 |
+| DEC-028 | O relatório indica o momento da última atualização. Essa indicação não garante que todos os lançamentos já foram processados. O mecanismo será definido na arquitetura | QST-019, item 12 | F01.4 |
+| DEC-029 | A solução é executada por inteiro no ambiente do avaliador, sem contratar serviços externos | Item 13 | F01.4 |
+
+A tabela seguinte é análise de apoio, elaborada com inteligência artificial. Rogério a aprovou como tal, e não como parte das decisões (DEC-026). Os motivos que ele próprio expressou são dois:
+
+- DEC-016: o relatório "deverá representar as movimentações financeiras efetivas".
+- DEC-020: recusar precisão superior evita "arredondamentos silenciosos".
+
+A análise de DEC-018 a DEC-029 está em [itens submetidos à homologação](#itens-submetidos-à-homologação) e em [questões decididas](#questões-decididas).
+
+| ID | Justificativa proposta | Alternativas consideradas | Consequências |
+| --- | --- | --- | --- |
+| DEC-007 | Atende às duas leituras de "saldo diário consolidado" | Só o resultado do dia; só o saldo acumulado | Cada dia depende dos anteriores. O efeito do estorno nos totais foi definido depois, em DEC-016 |
+| DEC-008 | "Um comerciante" pode ser só o personagem do problema, e separar os dados depois custaria mais | Um único comerciante | Todo lançamento tem dono. Isolamento vira requisito (RNF-009) |
+| DEC-009 | Mantém a plataforma restrita ao fluxo de caixa | Cadastro dentro da plataforma | Surge uma dependência externa (DEP-001) e a dúvida sobre sua queda (QST-015) |
+| DEC-010 | O dia do engano fica certo, sem perder o histórico | Sem correção formal; alterar ou excluir; estorno na data da correção | Relatórios de dias passados e os saldos acumulados seguintes podem mudar. Os limites do estorno foram definidos depois, em DEC-015 |
+| DEC-011 | O produto controla o que aconteceu, inclusive o que foi registrado depois | Só a data do registro; aceitar datas futuras | Um lançamento retroativo muda o saldo acumulado de todos os dias seguintes. Sem fechamento, nenhum dia é definitivo |
+| DEC-012 | Perder lançamentos contrariaria a finalidade do relatório | Aplicar aos lançamentos recebidos pelo consolidado; aplicar a qualquer requisição | Registros confirmados têm perda zero (RNF-004). O que conta como perda foi definido depois, em DEC-025 |
+| DEC-013 | Admite um atraso curto, compatível com a independência entre registro e consolidado | Sem atraso; até 1 minuto; uma vez ao dia | Exige medição. Não limita a latência da consulta nem o tempo de recuperação após falha |
+| DEC-014 | O estorno exige localizar o original, e o comerciante precisa conferir o que registrou | Não oferecer a consulta; consultar só um dia | Novo requisito RF-006. A consulta pode trazer muitos registros, e a paginação é recomendada. A consulta não substitui o relatório diário |
+| DEC-015 | Regra simples, que impede anular duas vezes o mesmo lançamento | Estornos parciais; sem limites | Corrigir um valor exige estornar tudo e registrar de novo |
+| DEC-016 | Os totais mostram ao comerciante só o que ocorreu | Somar o estorno no lado oposto | A soma do histórico completo difere dos totais |
+
+## Itens submetidos à homologação
+
+Rogério decidiu os itens em 28/12/2026. Aprovou 1 a 8 e 10 a 13, vários com complementações. O item 9 recebeu parecer favorável na revisão independente de 28/12/2026 e permanece condicionado à aprovação formal de Rogério.
+
+A tabela mostra a recomendação como foi submetida. **O que vale é o texto da decisão**, no [registro de decisões](#registro-de-decisões).
+
+| Item | Recomendação submetida | Trata de | Resultado |
+| --- | --- | --- | --- |
+| 1 | Crédito é entrada e débito é saída. O valor é sempre positivo. A mesma pessoa registra e consulta | PRE-001, PRE-002, PRE-004, RN-002, RN-005 | Aprovado: DEC-018 |
+| 2 | O saldo começa em zero. Dinheiro já existente entra como um crédito | PRE-006, RN-014 | Aprovado: DEC-019 |
+| 3 | Só reais (BRL), com duas casas decimais | PRE-003, RN-010 | Aprovado: DEC-020 |
+| 4 | O dia segue o fuso America/Sao_Paulo para todos os comerciantes | QST-018 | Aprovado: DEC-021 |
+| 5 | Tipo e valor são obrigatórios. A data efetiva, se omitida, é a atual. A descrição é opcional. O estorno mostra o mesmo valor e o tipo oposto | QST-014 | Aprovado: DEC-022 |
+| 6 | RNF-004 vira requisito derivado formal. O reenvio da mesma solicitação não cria outro registro e devolve o resultado original | RNF-004, RN-004, RN-013, QST-013 | Aprovado: DEC-023 |
+| 7 | A meta de 5 segundos fica como foi decidida, sem percentil | RNF-008 | Aprovado: DEC-024 |
+| 8 | Conta como perda a consulta válida que termina em timeout, recusa por excesso de carga ou erro do serviço. Saldo incorreto é falha de integridade | QST-020 | Aprovado: DEC-025 |
+| 9 | Os objetivos, os requisitos derivados e as regras derivadas valem como escritos | OBJ-001 a OBJ-004, RF-003, RF-004, RN-020, RN-021, RN-023 e medida de RNF-001 | **Revisado com parecer favorável; aguarda aprovação formal** |
+| 10 | As justificativas das decisões continuam identificadas como análise de apoio, salvo as que Rogério confirmar | DEC-007 a DEC-016 | Aprovado: DEC-026 |
+| 11 | As exclusões de escopo e as evoluções futuras do PRD valem como escritas, inclusive a ausência de interface visual | QST-007 | Aprovado: DEC-027 |
+| 12 | O relatório informa até quando está atualizado | QST-019, RN-012 | Aprovado: DEC-028 |
+| 13 | Quem avalia executa a solução na própria máquina, sem contratar serviços | PRE-005 | Aprovado: DEC-029 |
+
+### Item 9: elementos avaliados na revisão independente
+
+| Elemento | O que conferir |
+| --- | --- |
+| OBJ-001 a OBJ-004 | Os objetivos, que o enunciado não lista |
+| RF-003 | O cálculo do saldo a partir dos lançamentos ativos |
+| RF-004 | A recuperação dos saldos depois de uma falha |
+| RNF-001, só a medida | A leitura de que "controle de lançamentos" inclui estorno e consulta |
+| RN-020 | O efeito de retroativos e estornos nos dias seguintes |
+| RN-021, só a evolução | A passagem de ativo para estornado |
+| RN-023 | O período da consulta, com os dois extremos incluídos |
+
+Os critérios de aceite que verificam esses elementos fizeram parte da mesma conferência. O parecer foi favorável a todos eles; a aprovação formal está pendente. A revisão também confirmou que recusas de consultas válidas por excesso de carga contam como perdas e que o conflito de identificação se aplica tanto a lançamentos quanto a estornos.
+
+### Análise de apoio dos itens
+
+As análises dos itens 4, 5, 6, 8 e 12 estão em [questões decididas](#questões-decididas): QST-018, QST-014, QST-013, QST-020 e QST-019. As dos demais:
+
+
+| Item | Justificativa | Alternativas relevantes | Consequências | Documentos impactados |
+| --- | --- | --- | --- | --- |
+| 1 | É o sentido do extrato bancário, e o enunciado atribui as duas necessidades ao comerciante | Sentido contábil, inverso para a conta caixa; valor com sinal; perfis separados | Fixa o sinal de todos os cálculos. Não há perfis de acesso | Regras, glossário, PRD (CA-003, CA-012) |
+| 2 | Evita uma funcionalidade de saldo de abertura que o enunciado não pede | Informar um saldo de abertura por comerciante | O dinheiro inicial aparece como crédito no total do primeiro dia | Regras, PRD (CA-029) |
+| 3 | O enunciado está em português e não cita moeda | Várias moedas, com saldo separado por moeda | Todos os valores e exemplos usam reais e centavos | Regras, PRD (exclusões, CA-033) |
+| 7 | DEC-013 não prevê percentil, e criar um mudaria a decisão | Exigir a meta em parte dos casos; exigir em todos, sem revisão | As medições registram todos os tempos, inclusive o maior. Só evidência e nova aprovação mudam a meta | PRD (RNF-008, CA-018) |
+| 9 | São consequências das decisões e do enunciado, conferidas pelos exemplos numéricos | Rever a regra apontada | Após parecer favorável e aprovação formal, passam a aprovados | Visão, regras, PRD |
+| 10 | Até a submissão, Rogério tinha expressado só o motivo de DEC-016 | Confirmar, reescrever ou retirar cada justificativa | O texto não atribui a ele motivos que não apresentou | Este documento |
+| 11 | Nada na lista é pedido no enunciado, e o prazo é curto | Trazer algum item para o escopo | Escopo fechado. As evoluções alimentam ENT-015 | PRD |
+| 13 | O README precisa explicar "como rodar localmente" (ENU-RT) | Oferecer um ambiente já publicado | As instruções não podem exigir conta paga | Requisitos de entrega |
+
 ## Questões em aberto
 
-Restam dez questões. As necessárias para homologar estão reunidas em uma única [proposta de homologação](prd.md#proposta-de-homologação).
+Restam três questões. Todas são pendências da arquitetura e não impedem a homologação do produto.
 
-| ID | Questão | Recomendação resumida | Grupo |
-| --- | --- | --- | --- |
-| QST-013 | Como tratar envio repetido? | Reconhecer o reenvio e não duplicar | Homologação |
-| QST-014 | Que dados tem um lançamento? | Tipo, valor, data e descrição opcional | Homologação |
-| QST-018 | Que horário define o dia? | America/Sao_Paulo para todos | Homologação |
-| QST-020 | O que conta como perda de requisição? | Timeout, recusa e erro do serviço | Homologação |
-| QST-010 | Quanto de segurança será implementado? | Identificação e isolamento; o restante documentado | Arquitetura |
-| QST-011 | Quais metas usar onde não há número? | Definir como metas do projeto | Arquitetura |
-| QST-015 | O que fazer sem resposta do cadastro? | O registro não depende dele a cada lançamento | Arquitetura |
-| QST-012 | O que será publicado? | Produto, governança e arquitetura final | Não bloqueante; decidir antes de publicar |
-| QST-019 | O relatório avisa até quando está atualizado? | Sim | Não bloqueante |
-| QST-007 | Haverá interface visual? | Não nesta entrega | Evolução futura |
-
-### QST-013: como tratar envio repetido?
-
-Uma falha de comunicação pode levar o comerciante a enviar o mesmo lançamento duas vezes.
-
-- **A. Aceitar os dois.** O saldo fica errado até alguém corrigir.
-- **B. Recusar lançamentos com dados iguais.** Impede casos legítimos, como duas vendas de 10,00 no mesmo dia.
-- **C. Distinguir o reenvio de um novo lançamento.**
-
-**Reavaliação:** DEC-012 separa duplicidade de perda, e RNF-004 proíbe contar duas vezes. Falta decidir se o reenvio é reconhecido no registro. Vale também para o estorno.
-
-**Classificação:** necessária para homologar, porque define o que é duplicidade em RNF-004. Item 6 da proposta.
-
-**Recomendação: C,** por coerência com RNF-004.
-
-### QST-014: que dados tem um lançamento?
-
-O enunciado cita só o tipo. Valor e dia são necessários para calcular um saldo diário.
-
-- **A. Tipo, valor e dia.**
-- **B. Os mesmos, com descrição opcional.** Ajuda a reconhecer o lançamento na conferência.
-- **C. Também categoria, forma de pagamento e outros.** Sem pedido no enunciado.
-
-**Reavaliação:** DEC-011 torna a data efetiva parte do lançamento. O momento do registro é anotado pelo produto, não informado. Falta decidir o que ocorre quando a data não é informada.
-
-DEC-014 confirmou a descrição como dado opcional na consulta. Falta também definir o tipo mostrado em um estorno. O tipo oposto ao do original é o que se vê em um extrato e não afeta os totais (DEC-016).
-
-**Classificação:** necessária para homologar. Item 5 da proposta.
-
-**Recomendação: B, com o tipo oposto no estorno e assumindo a data atual quando nenhuma for informada.**
-
-### QST-018: que horário define o dia?
-
-A recusa de data futura (DEC-011) e a data atual dependem de quando o dia vira. Com vários comerciantes (DEC-008), pode haver mais de um fuso.
-
-- **A. Fuso America/Sao_Paulo para todos.** Simples. Perto da meia-noite, o dia fica trocado para quem está em outro fuso.
-- **B. Fuso de cada comerciante.** Mais preciso. Exige um dado do cadastro externo.
-
-**Classificação:** necessária para homologar, porque decide se um lançamento perto da meia-noite é futuro. Item 4 da proposta. O valor coincide com o da proposta exploratória, mas a justificativa aqui é o enunciado em português e o cadastro externo ainda indefinido.
-
-**Recomendação: A,** com a limitação declarada.
-
-### QST-020: o que conta como perda de requisição?
-
-DEC-012 aplica os 5% às consultas e pede que perda, erro e timeout sejam diferenciados. Para medir CA-007, falta decidir quais entram na conta.
-
-- **A. Só consultas sem nenhuma resposta.** Mais permissiva. Um serviço que só devolvesse erro passaria no teste.
-- **B. Toda consulta válida não atendida: timeout, recusa por excesso de carga e erro do serviço.** Reflete a experiência do comerciante.
-
-**Classificação:** necessária para homologar, porque CA-007 precisa de uma forma de contar. Item 8 da proposta.
-
-**Recomendação: B,** com cada tipo contado em separado. Pedido inválido ou sem permissão não conta. Saldo incorreto também não: é falha de integridade, com tolerância zero. A duração do pico não foi informada, e sugerimos medir por 5 minutos: são 15.000 consultas, com até 750 perdas.
+| ID | Questão | Recomendação resumida |
+| --- | --- | --- |
+| QST-010 | Quanto de segurança será implementado? | Identificação e isolamento; o restante documentado |
+| QST-011 | Quais metas usar onde não há número? | Definir como metas do projeto |
+| QST-015 | O que fazer sem resposta do cadastro? | O registro não depende dele a cada lançamento |
 
 ### QST-010: quanto de segurança será implementado?
 
@@ -104,6 +149,8 @@ ENU-OD pede autenticação, autorização, criptografia e proteção contra ataq
 - **A. Tudo só documentado.** Poupa prazo e enfraquece um aspecto avaliado.
 - **B. Identificação do usuário e isolamento de dados implementados; o restante documentado.**
 - **C. Tudo implementado.** Difícil no prazo.
+
+**Classificação:** pendência da arquitetura.
 
 **Reavaliação:** o isolamento já está decidido (DEC-008) e não pode ficar só no papel, o que afasta a opção A. Como identificar quem acessa continua em aberto e pertence à arquitetura.
 
@@ -116,9 +163,11 @@ Faltam medidas para tempo de resposta, disponibilidade, crescimento de carga e t
 - **A. Deixar sem número.** Não atende ao pedido.
 - **B. Definir metas do projeto,** rotuladas como escolha nossa.
 
-**Reavaliação:** DEC-013 fixou a primeira meta, mas não disse em que proporção dos lançamentos ela vale nem o que são "condições normais". A versão 0.2 sugeria exigir a meta em 95% dos casos. A sugestão foi retirada: um percentil mudaria a decisão, que não o prevê. A meta vale como escrita (item 7 da proposta), e as medições mostrarão se ela precisa de revisão.
+**Classificação:** pendência da arquitetura.
 
-**Recomendação: B, no início da fase de arquitetura.** As metas da proposta exploratória podem ser o ponto de partida da discussão.
+**Reavaliação:** DEC-013 fixou a primeira meta, mas não disse em que proporção dos lançamentos ela vale nem o que são "condições normais". A meta vale como escrita, sem percentil (DEC-024), e as medições mostrarão se ela precisa de revisão.
+
+**Recomendação: B, no início da fase de arquitetura.**
 
 ### QST-015: o que fazer sem resposta do cadastro?
 
@@ -128,44 +177,13 @@ DEC-009 cria uma dependência que o enunciado não tem. RNF-001 só trata da que
 - **B. Aceitar a referência do comerciante já reconhecida, sem consultar o cadastro a cada lançamento.** O registro continua. Uma mudança no cadastro pode demorar a ter efeito.
 - **C. Aceitar qualquer referência.** Mais simples. Permite dados sem dono conhecido.
 
+**Classificação:** pendência da arquitetura.
+
 **Recomendação: B,** por coerência com a prioridade dada ao registro (OBJ-003). A regra para comerciante inativo ficaria fora desta entrega. Na demonstração, bastam comerciantes de exemplo já reconhecidos.
-
-### QST-012: o que será publicado?
-
-"Todas as documentações de projeto devem estar no repositório" (ENU-RT), e o repositório é público.
-
-- **A. Tudo, com as propostas exploratórias e o diário.** Mostra o processo completo, inclusive ideias descartadas.
-- **B. Documentação de produto, governança e arquitetura final.** Mantém fora só os arquivos de trabalho que não são documentação do projeto.
-
-**Reavaliação:** já existem um repositório privado de rascunhos e um público. Levar para o público só os arquivos escolhidos, sem copiar o histórico do privado, evita publicar arquivos de trabalho.
-
-**Recomendação: B.** O diário cita o uso de assistentes de IA no trabalho e na revisão. Rogério deve decidir se quer essa informação pública.
-
-### QST-019: o relatório avisa até quando está atualizado?
-
-A recomendação de QST-006 incluía esse aviso, mas DEC-013 fixou só a meta.
-
-- **A. Não.** Relatório mais simples. Durante uma falha, o comerciante não sabe que o saldo está incompleto.
-- **B. Sim.** Torna o atraso visível.
-
-**Classificação:** não bloqueia. Sem a aprovação, CA-013 e RN-012 saem do escopo, sem afetar os demais requisitos.
-
-**Recomendação: B.** Durante uma falha, o atraso pode passar muito de 5 segundos, e as metas de recuperação ainda não existem.
-
-### QST-007: haverá interface visual?
-
-O enunciado pede "serviços" e não cita telas.
-
-- **A. Sem interface.** Concentra o esforço no que é avaliado. A demonstração fica menos visual.
-- **B. Uma tela simples.** Facilita a demonstração e consome prazo.
-
-**Classificação:** evolução futura.
-
-**Recomendação: A.** O README deve permitir testar as duas jornadas principais sem tela. A interface entra como evolução.
 
 ## Questões decididas
 
-O texto original das opções foi mantido como histórico. O que vale é a linha "Decidida". Detalhes no [diário](../governance/project-journal.md#decisões-de-produto).
+O texto original das opções foi mantido como histórico. O que vale é a linha "Decidida" e o [registro de decisões](#registro-de-decisões).
 
 ### QST-001: o saldo diário é só do dia ou acumulado?
 
@@ -211,7 +229,7 @@ O enunciado não trata de erro, alteração ou exclusão.
 
 ### QST-004: que dia vale para o lançamento?
 
-**Decidida em DEC-011.** Opção B. Data efetiva e momento do registro são distintos. A data padrão e o horário de Brasília não fizeram parte da decisão (QST-014, QST-018).
+**Decidida em DEC-011.** Opção B. Data efetiva e momento do registro são distintos. A data padrão e o fuso foram decididos depois, em DEC-022 e DEC-021.
 
 | Interpretação | Impacto |
 | --- | --- |
@@ -223,7 +241,7 @@ O enunciado não trata de erro, alteração ou exclusão.
 
 ### QST-005: o que são "requisições" e "perda"?
 
-**Decidida em DEC-012.** Opção A, como interpretação do projeto, não da Verity. A duração do pico e a forma de contar a perda continuam abertas (QST-020).
+**Decidida em DEC-012.** Opção A, como interpretação do projeto, não da Verity. A duração da medição e a forma de contar a perda foram decididas depois, em DEC-025.
 
 Texto: "o serviço de consolidado diário recebe 50 requisições por segundo, com no máximo 5% de perda de requisições" (ENU-NF).
 
@@ -241,7 +259,7 @@ A versão 0.1 contava saldo incorreto como perda. O trecho foi retirado na vers�
 
 ### QST-006: quanto o saldo pode atrasar?
 
-**Decidida em DEC-013.** Opção B, com meta inicial de 5 segundos, mais exigente que a recomendação. O aviso no relatório não fez parte da decisão (QST-019).
+**Decidida em DEC-013.** Opção B, com meta inicial de 5 segundos, mais exigente que a recomendação. A indicação da última atualização foi decidida depois, em DEC-028.
 
 Se o consolidado pode cair sem afetar o registro, em algum momento o saldo ficará atrasado. O enunciado não diz quanto é aceitável.
 
@@ -252,6 +270,17 @@ Se o consolidado pode cair sem afetar o registro, em algum momento o saldo ficar
 | C. Atualização uma vez ao dia | O saldo do dia corrente não serve para acompanhar o caixa |
 
 **Recomendação apresentada: B, com até 1 minuto em operação normal.** O número é uma sugestão nossa, sem base no enunciado. Durante falhas, o atraso dura até a recuperação.
+
+### QST-007: haverá interface visual?
+
+**Decidida em DEC-027.** Opção A. Não haverá interface visual nesta entrega.
+
+O enunciado pede "serviços" e não cita telas.
+
+- **A. Sem interface.** Concentra o esforço no que é avaliado. A demonstração fica menos visual.
+- **B. Uma tela simples.** Facilita a demonstração e consome prazo.
+
+**Recomendação apresentada: A.** O README deve permitir testar as duas jornadas principais sem tela. A interface entra como evolução.
 
 ### QST-008: o relatório cobre um dia ou um período?
 
@@ -274,6 +303,60 @@ Se o consolidado pode cair sem afetar o registro, em algum momento o saldo ficar
 **Reavaliação: passou a bloquear o PRD.** O estorno (DEC-010) exige apontar o lançamento original. Sem consulta, o comerciante só pode estornar o que acabou de registrar.
 
 **Recomendação apresentada: B.** A consulta mostra data efetiva, momento do registro e a ligação entre estorno e original. Se aprovada, vira RF-006.
+
+### QST-012: o que será publicado?
+
+**Decidida em DEC-017.** A documentação de produto é pública, e o diário do projeto é artefato interno.
+
+"Todas as documentações de projeto devem estar no repositório" (ENU-RT), e o repositório é público.
+
+| Interpretação | Impacto |
+| --- | --- |
+| A. Tudo, com o diário e os estudos preliminares | Mostra o processo completo, inclusive ideias descartadas |
+| B. Documentação de produto e arquitetura final | Mantém fora só os arquivos de trabalho |
+
+O diário registra atividades. Requisitos, regras, decisões e pendências estão nos documentos públicos, que não dependem dele. A documentação de arquitetura será publicada na fase correspondente (ENT-009).
+
+### QST-013: como tratar envio repetido?
+
+**Decidida em DEC-023.** O reenvio da mesma operação, com os mesmos dados, devolve o resultado original. A mesma identificação com dados diferentes produz conflito. Operações distintas com dados iguais são admitidas, se válidas.
+
+Uma falha de comunicação pode levar à repetição de uma solicitação. Vale para lançamento e para estorno. Duas situações parecidas pedem respostas diferentes:
+
+| Situação | Resposta |
+| --- | --- |
+| A mesma solicitação de lançamento é reenviada | Nenhum novo lançamento. Devolve o resultado original |
+| Uma nova solicitação de lançamento tem dados iguais aos de outro | Aceita. Podem ser duas vendas de 10,00 no mesmo dia |
+| A identificação de uma operação já usada volta com dados diferentes | Conflito, com o motivo. Nada é registrado nem alterado |
+| A mesma solicitação de estorno é reenviada | Nenhum novo estorno. Devolve o resultado original |
+| Uma nova solicitação de estorno chega para um lançamento já estornado | Recusa com o motivo, por DEC-015 |
+
+- **Recomendação apresentada:** reconhecer o reenvio e devolver o resultado da operação original (item 6).
+- **Justificativa:** sem isso, uma falha de comunicação criaria duplicidade, que RNF-004 proíbe. No estorno, recusar o reenvio faria o comerciante pensar que a operação falhou, quando ela foi confirmada.
+- **Alternativas:** aceitar os dois envios, o que deixa o saldo errado até alguém corrigir; ou recusar dados iguais, o que impede casos legítimos.
+- **Consequências:** quem envia precisa poder identificar que se trata da mesma solicitação. Como identificar e por quanto tempo reconhecer são pendências da arquitetura. O tratamento de dados diferentes foi acrescentado por Rogério. A recusa do segundo estorno não depende desta questão, porque já foi decidida.
+- **Documentos impactados:** regras (RN-013), PRD (CA-014, CA-030, CA-032), jornadas 1 e 4, glossário.
+
+### QST-014: que dados tem um lançamento?
+
+**Decidida em DEC-022.** A tabela foi aprovada. O tipo oposto do estorno é informação do histórico e não representa participação nos totais.
+
+O enunciado cita só o tipo. Valor e data são necessários para calcular um saldo diário.
+
+| Dado | Origem | Regra |
+| --- | --- | --- |
+| Tipo | Comerciante | Obrigatório |
+| Valor | Comerciante | Obrigatório |
+| Data efetiva | Comerciante | Opcional ao informar. Sem ela, vale a data atual. O lançamento sempre tem uma |
+| Descrição | Comerciante | Opcional |
+| Identificador, momento do registro, situação | Produto | Sempre presentes. Não são informados |
+| Referência ao original | Produto | Só no estorno |
+
+- **Recomendação apresentada:** adotar a tabela. O estorno mostra o mesmo valor e o tipo oposto ao do original (item 5).
+- **Justificativa:** é o mínimo para o saldo e para a consulta de DEC-014. A descrição ajuda a reconhecer o lançamento. O tipo oposto é o que se vê em um extrato.
+- **Alternativas:** exigir sempre a data; não ter descrição, embora DEC-014 a preveja quando existir; acrescentar categoria ou forma de pagamento, sem pedido no enunciado; repetir no estorno o tipo do original.
+- **Consequências:** esquecer a data de uma movimentação passada a coloca no dia atual, e a correção é um estorno. O tipo do estorno não afeta os totais (DEC-016).
+- **Documentos impactados:** PRD (RF-001, RF-006, CA-026, CA-034), glossário, jornada 1.
 
 ### QST-016: quais são os limites do estorno?
 
@@ -300,6 +383,51 @@ DEC-007 pede o total de créditos e o de débitos, e DEC-010 leva o estorno para
 
 **Recomendação apresentada: B.** Os totais passam a mostrar só movimentos que ocorreram. A custa mais ao leitor, que veria 1.000,00 de saídas inexistentes, embora seja mais simples de calcular. Em B, o histórico continua visível na consulta dos lançamentos (QST-009).
 
+### QST-018: que horário define o dia?
+
+**Decidida em DEC-021.** America/Sao_Paulo é a referência para a data de negócio.
+
+A recusa de data futura (DEC-011) depende de quando o dia vira. Com vários comerciantes (DEC-008), pode haver mais de um fuso.
+
+- **Recomendação apresentada:** America/Sao_Paulo para todos (item 4).
+- **Justificativa:** o enunciado está em português e não cita fuso. O cadastro externo, de onde viria o fuso de cada comerciante, ainda não tem integração definida.
+- **Alternativas:** o fuso de cada comerciante, mais preciso e dependente do cadastro externo; ou UTC, que faria o dia virar às 21h em São Paulo.
+- **Consequências:** perto da meia-noite, o dia fica trocado para quem está em outro fuso. A limitação deve ser declarada.
+- **Documentos impactados:** regras (RN-009), PRD (CA-011, evoluções futuras).
+
+### QST-019: o relatório avisa até quando está atualizado?
+
+**Decidida em DEC-028.** O relatório indica o momento da última atualização. A indicação não garante que todos os lançamentos já foram processados.
+
+DEC-013 fixou a meta de atraso, mas não disse se o relatório mostra a atualização.
+
+- **Recomendação apresentada:** sim (item 12).
+- **Justificativa:** durante uma falha, o atraso pode passar muito de 5 segundos, e as metas de recuperação ainda não existem.
+- **Alternativas:** não avisar. O relatório fica mais simples, e o comerciante não sabe que o saldo está incompleto.
+- **Consequências:** o relatório ganha um dado. Ele não deve ser apresentado como prova de que o saldo está completo. O mecanismo fica para a arquitetura.
+- **Documentos impactados:** regras (RN-012), PRD (CA-013), jornada 2.
+
+### QST-020: o que conta como perda de requisição?
+
+**Decidida em DEC-025.** Timeout, recusa indevida de consulta válida e erro do serviço são perdas, medidas por 5 minutos com 50 consultas válidas por segundo. Resposta financeiramente incorreta é falha de integridade.
+
+DEC-012 aplica os 5% às consultas ao consolidado. Para medir CA-007, era preciso decidir quais resultados entram na conta.
+
+| Resultado da consulta | Conta como perda? |
+| --- | --- |
+| Timeout | Sim |
+| Recusa indevida de consulta válida, inclusive por excesso de carga | Sim |
+| Erro do serviço | Sim |
+| Pedido inválido ou sem permissão | Não |
+| Saldo ainda não atualizado, dentro do atraso de consolidação | Não |
+| Saldo incorreto | Não. É falha de integridade, com tolerância zero |
+
+- **Recomendação apresentada:** adotar a tabela, contar cada tipo em separado e medir por 5 minutos a 50 consultas por segundo (item 8). São 15.000 consultas, com até 750 perdas.
+- **Justificativa:** reflete o que o comerciante percebe. O enunciado não informa a duração do pico, e os 5 minutos são sugestão nossa.
+- **Alternativas:** contar só consultas sem resposta, o que aprovaria um serviço que só devolve erro; ou contar também pedidos inválidos, o que puniria o serviço por falha de quem consulta.
+- **Consequências:** é preciso definir na arquitetura o tempo de espera que caracteriza timeout. Um único saldo incorreto reprova RNF-004, mesmo com perda de 0%.
+- **Documentos impactados:** PRD (RNF-003, CA-007), glossário.
+
 ## Inconsistências encontradas
 
 ### No enunciado e no e-mail
@@ -312,41 +440,55 @@ DEC-007 pede o total de créditos e o de débitos, e DEC-010 leva o estorno para
 | INC-004 | ENU-OD pede alta disponibilidade, e ENU-NF aceita 5% de perda no consolidado | Lidos como exigências diferentes para partes diferentes |
 | INC-005 | O prazo aparece só no e-mail, sem ano nem horário | O dia 30/12 cai em uma quarta-feira em 2026, o que confirma o ano. Recomendamos não deixar o envio para o último dia |
 
-### Entre as propostas exploratórias e o enunciado
+### Entre os estudos preliminares de arquitetura e o produto
 
-Estes pontos não são correções a fazer agora. Eles entram na revisão da arquitetura, depois da aprovação do PRD.
+Antes da descoberta, houve um estudo preliminar de arquitetura. Ele é material interno, não foi homologado e não faz parte desta baseline. As divergências ficam registradas para que a arquitetura definitiva não as repita. Todas continuam abertas e pertencem à próxima fase.
 
-| ID | Inconsistência | Onde |
+| ID | O que o estudo previa | O que vale no produto |
 | --- | --- | --- |
-| INC-006 | Regras de produto aparecem como premissas ou decisões técnicas. Estorno, recusa de data futura e vários comerciantes foram aprovados depois (DEC-008, DEC-010, DEC-011). A moeda única e o fuso continuam sem aprovação (PRE-003, QST-018) | `arquitetura.md` seção 1, ADR 5, ADR 8 |
-| INC-007 | O estorno usa por padrão a data em que foi feito, "para não mudar o saldo de dias já consultados". Isso conflita com DEC-010, que usa a data efetiva do original, e com a aceitação de retroativos. **Conflito aberto, para a revisão da arquitetura. O ADR não foi alterado** | ADR 5 |
-| INC-008 | Metas de disponibilidade e tempo de resposta têm números que o enunciado não traz. O atraso de 5 segundos aparece como p95, e DEC-013 não prevê percentil | `arquitetura.md` seção 8 |
-| INC-009 | O consolidado aceita período, e a consulta de lançamentos aceita só um dia. DEC-014 decidiu o contrário | `arquitetura.md` seção 7 |
-| INC-010 | O cadastro externo de comerciantes (DEC-009) não aparece no contexto, e o ADR 8 já define como o comerciante é identificado e autenticado, o que a decisão deixou em aberto | `arquitetura.md` seção 2, ADR 8 |
-| INC-011 | O estorno é tratado "como outro lançamento qualquer", de tipo oposto, o que o somaria nos totais. Conflita com DEC-016 | ADR 5 |
+| INC-006 | Regras de produto tratadas como decisões técnicas | Elas são decididas aqui: DEC-008, DEC-010 e DEC-011. Moeda e fuso foram decididos depois, em DEC-020 e DEC-021 |
+| INC-007 | Estorno na data em que é feito | Estorno na data efetiva do original (DEC-010) |
+| INC-008 | Metas sem origem no enunciado, e o atraso de 5 segundos expresso em percentil | Meta sem percentil (DEC-013). As demais metas são pendência (QST-011) |
+| INC-009 | Consolidado por período e lançamentos por um só dia | O contrário (DEC-014) |
+| INC-010 | Contexto sem o cadastro externo, e forma de autenticação já escolhida | Cadastro externo (DEC-009), com autenticação em aberto (QST-010) |
+| INC-011 | Estorno somado como um lançamento comum | Estorno e estornado fora dos totais (DEC-016) |
 
 ### Entre os documentos de produto
 
 | ID | Inconsistência | Tratamento |
 | --- | --- | --- |
-| INC-012 | O texto antigo de QST-005 contava saldo incorreto como perda de requisição, e QST-020 dizia o contrário | Corrigida na versão 0.3: saldo incorreto é falha de integridade. Confirmação no item 8 da proposta |
+| INC-012 | O texto antigo de QST-005 contava saldo incorreto como perda de requisição, e QST-020 dizia o contrário | Corrigida na versão 0.3: saldo incorreto é falha de integridade. Confirmada em DEC-025 |
 | INC-013 | RN-004 e RNF-004 exigiam contar todo lançamento no saldo, o que contradiz a exclusão dos estornados | Corrigida na versão 0.3: a exigência vale para lançamentos ativos (DEC-016) |
 | INC-014 | QST-011 sugeria exigir a meta de 5 segundos em 95% dos casos, o que mudaria DEC-013 | Corrigida na versão 0.3: a sugestão foi retirada |
 
-## Impactos sobre a arquitetura exploratória
+### Na revisão independente de 28/12/2026
 
-Levantamento para a próxima fase. Nenhum ADR, diagrama ou `arquitetura.md` foi alterado, e nenhuma solução é proposta aqui.
+Todas foram tratadas e verificadas na revisão independente de 28/12/2026. A homologação formal ainda depende da aprovação do responsável.
 
-| Documento | O que reavaliar | Origem |
+| ID | Inconsistência | Tratamento |
 | --- | --- | --- |
-| ADR 1 | A fronteira do serviço de lançamentos passa a incluir a consulta por período. O cadastro externo não é considerado | DEC-009, DEC-014 |
-| ADR 2 e contrato do evento | O evento já indica o original de um estorno. Avaliar se isso basta para excluir os dois dos totais | DEC-016 |
-| ADR 3 | A afirmação de que a ordem de chegada não importa se apoia em somas simples. Reavaliar com a exclusão do original e do estorno dos totais | DEC-016 |
-| ADR 4 | Nenhum impacto identificado | |
-| ADR 5 | Data do estorno (INC-007), estorno tratado como lançamento comum (INC-011) e anonimização da descrição, que alteraria o original | DEC-010, DEC-015, DEC-016 |
-| ADR 6 | Os totais por dia precisam excluir estornados e estornos. O recálculo dos dias seguintes continua válido | DEC-016 |
-| ADR 7 | Nenhum impacto direto. Depende de rever o ADR 6 | DEC-016 |
-| ADR 8 | Já define identificação e autenticação, que continuam em aberto (INC-010) | DEC-009, QST-010 |
-| `arquitetura.md`, seção 2 e diagrama de contexto | Falta o cadastro externo | DEC-009 |
-| `arquitetura.md`, seção 7 | As consultas estão invertidas em relação à decisão: lançamentos por um dia e consolidado por período (INC-009) | DEC-014 |
-| `arquitetura.md`, seção 8 | O atraso de 5 segundos aparece como p95 (INC-008) | DEC-013 |
+| INC-R01 | Homologação anunciada na publicação, com documentos ainda em Draft | Metadados passam a "candidata revisada à versão 1.0", com a homologação condicionada à aprovação formal |
+| INC-R02 | Aprovações pendentes espalhadas | Reunidas em [itens submetidos à homologação](#itens-submetidos-à-homologação) |
+| INC-R03 | RF-004, RNF-008, jornadas, glossário e indicadores davam a entender que todo registro entra no saldo | Passam a falar em efeitos de lançamentos e estornos, com base nas movimentações efetivas (DEC-016) |
+| INC-R04 | Lançamento imutável, mas com situação que muda | Dados originais separados da situação (RN-008, RN-021) |
+| INC-R05 | Reenvio e segundo estorno tratados como iguais | Situações separadas em QST-013, RN-013, RN-016, CA-014, CA-019 e CA-030 |
+| INC-R06 | Links para arquivo interno e âncora inexistente | Links corrigidos, e decisões reunidas neste documento |
+| INC-R07 | Saldo final usado como prova de integridade | Seis condições de verificação no PRD e novo cenário CA-031 |
+| INC-R08 | Contagem de dias e metas de planejamento vencidas | Substituídas por datas absolutas |
+
+## Pendências para a arquitetura
+
+Estes pontos não impedem a homologação do produto. Nenhuma solução é proposta aqui.
+
+| Pendência | Origem |
+| --- | --- |
+| Quanto de segurança implementar e como identificar quem acessa | QST-010, RNF-005, DEC-009 |
+| Metas de tempo de resposta, disponibilidade, crescimento e recuperação após falha | QST-011, RNF-006, RNF-007 |
+| Condições de medição do atraso de consolidação e o que caracteriza operação normal | DEC-024, RNF-008, QST-011 |
+| Como obter e apresentar o momento da última atualização, sem sugerir completude | DEC-028 |
+| Integração com o cadastro externo e comportamento quando ele não responde | QST-015, DEP-001 |
+| Como representar ou obter a situação do lançamento | RN-021 |
+| Como excluir dos totais o lançamento estornado e o estorno, em qualquer ordem de chegada | DEC-016 |
+| Como identificar a mesma operação e por quanto tempo reconhecê-la | DEC-023 |
+| Tempo de espera que caracteriza timeout | DEC-025 |
+| Divisão de resultados longos na consulta de lançamentos | DEC-014, RF-006 |
