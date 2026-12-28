@@ -1,8 +1,8 @@
 # Glossário
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
-A coluna "Base" mostra se o termo vem do enunciado ou se é uma definição nossa. Definições com código `DEC` foram aprovadas. As demais definições nossas dependem da homologação da versão 1.0.
+A coluna "Base" mostra se o termo vem do enunciado ou se é uma definição nossa. Definições com código `DEC` foram aprovadas. As demais definições nossas integram a baseline de produto homologada na versão 1.0 (DEC-030).
 
 | Termo | Definição | Base |
 | --- | --- | --- |

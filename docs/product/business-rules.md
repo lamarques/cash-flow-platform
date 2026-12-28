@@ -1,12 +1,12 @@
 # Regras de negócio
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 A coluna "Situação" usa:
 
 - **Explícita**: está no enunciado.
 - **Aprovada**: decidida por Rogério, com o código da decisão. É escolha do projeto, não exigência da Verity.
-- **Aguarda aprovação formal**: regra derivada do enunciado ou de decisões, com parecer favorável da revisão independente ([item 9](assumptions.md#itens-submetidos-à-homologação)).
+- **Derivada homologada**: regra derivada do enunciado ou de decisões, revisada e aprovada na homologação da baseline ([item 9](assumptions.md#itens-submetidos-à-homologação), DEC-030).
 
 | ID | Regra | Classe | Origem | Situação |
 | --- | --- | --- | --- | --- |
@@ -29,10 +29,10 @@ A coluna "Situação" usa:
 | RN-017 | Um estorno não pode ser estornado. Um estorno indevido é corrigido com um novo lançamento | Decisão aprovada | DEC-015 | Aprovada: DEC-015 |
 | RN-018 | Os totais de créditos e débitos representam movimentações efetivas. Lançamento estornado e seu estorno ficam fora dos totais e permanecem no histórico. Vale para créditos e débitos | Decisão aprovada | DEC-016 | Aprovada: DEC-016 |
 | RN-019 | A Cash Flow Platform não cria, altera nem gerencia o cadastro de comerciantes | Decisão aprovada | DEC-009 | Aprovada: DEC-009 |
-| RN-020 | Lançamento retroativo e estorno mudam totais e resultado só da data efetiva, e mudam o saldo acumulado dessa data e de todas as seguintes | Derivado | DEC-007, DEC-010, DEC-011 e DEC-016 combinadas | Aguarda aprovação formal: item 9 |
-| RN-021 | Todo lançamento tem uma situação: ativo, estornado ou lançamento de estorno. O ativo passa a estornado quando existe um estorno válido associado a ele, sem mudança nos dados originais. As outras duas situações não mudam | Decisão aprovada quanto às situações. A evolução entre elas é derivada de DEC-015 | DEC-014, DEC-015 | Situações aprovadas em DEC-014. A evolução recebeu parecer favorável e aguarda aprovação formal: item 9 |
+| RN-020 | Lançamento retroativo e estorno mudam totais e resultado só da data efetiva, e mudam o saldo acumulado dessa data e de todas as seguintes | Derivado | DEC-007, DEC-010, DEC-011 e DEC-016 combinadas | Derivada homologada: DEC-030 |
+| RN-021 | Todo lançamento tem uma situação: ativo, estornado ou lançamento de estorno. O ativo passa a estornado quando existe um estorno válido associado a ele, sem mudança nos dados originais. As outras duas situações não mudam | Decisão aprovada quanto às situações. A evolução entre elas é derivada de DEC-015 | DEC-014, DEC-015 | Situações aprovadas em DEC-014. Evolução derivada homologada em DEC-030 |
 | RN-022 | O histórico mostra os lançamentos em qualquer situação, com a referência entre original e estorno, sempre restrito ao comerciante. O estorno aparece com o mesmo valor e o tipo oposto ao do original. Esse tipo é informação do histórico e não entra nos totais | Decisão aprovada | DEC-014, DEC-022 | Aprovada: DEC-014 e DEC-022 |
-| RN-023 | O período da consulta de lançamentos se refere à data efetiva e inclui o primeiro e o último dia. Um único dia é um período com início e fim iguais | Derivado | DEC-014, com DEC-011 | Aguarda aprovação formal: item 9 |
+| RN-023 | O período da consulta de lançamentos se refere à data efetiva e inclui o primeiro e o último dia. Um único dia é um período com início e fim iguais | Derivado | DEC-014, com DEC-011 | Derivada homologada: DEC-030 |
 
 O saldo pode ser negativo. O enunciado não proíbe, e recusar um débito por falta de saldo criaria uma regra que ninguém pediu.
 

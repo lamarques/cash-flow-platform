@@ -1,6 +1,6 @@
 # Visão do produto
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 ## Contexto
 
@@ -39,7 +39,7 @@ O comerciante é o único usuário citado no enunciado. O projeto decidiu atende
 
 ## Objetivos de negócio
 
-O enunciado não lista objetivos de negócio. Todos abaixo são derivados, receberam parecer favorável da revisão independente e aguardam aprovação formal ([item 9](assumptions.md#itens-submetidos-à-homologação)).
+O enunciado não lista objetivos de negócio. Todos abaixo são derivados, revisados e homologados em DEC-030 ([item 9](assumptions.md#itens-submetidos-à-homologação)).
 
 | ID | Objetivo | Origem |
 | --- | --- | --- |

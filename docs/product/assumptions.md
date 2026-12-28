@@ -1,6 +1,6 @@
 # Premissas, decisões e questões em aberto
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 Este documento separa o que foi decidido, o que ainda depende de conferência e o que não foi validado. Recomendação não é decisão, e hipótese não é fato.
 
@@ -59,6 +59,7 @@ Decisões de produto tomadas por Rogério Lamarques. São escolhas do projeto, n
 | DEC-027 | As exclusões de escopo são aprovadas, inclusive a ausência de interface visual nesta entrega | QST-007, item 11 | F01.4 |
 | DEC-028 | O relatório indica o momento da última atualização. Essa indicação não garante que todos os lançamentos já foram processados. O mecanismo será definido na arquitetura | QST-019, item 12 | F01.4 |
 | DEC-029 | A solução é executada por inteiro no ambiente do avaliador, sem contratar serviços externos | Item 13 | F01.4 |
+| DEC-030 | Aprovação dos objetivos de negócio, requisitos e regras derivados e medida de independência do serviço de controle de lançamentos, conforme item 9. Homologação da baseline de produto 1.0 após revisão independente | Item 9 e homologação | F01.5 |
 
 A tabela seguinte é análise de apoio, elaborada com inteligência artificial. Rogério a aprovou como tal, e não como parte das decisões (DEC-026). Os motivos que ele próprio expressou são dois:
 
@@ -82,7 +83,7 @@ A análise de DEC-018 a DEC-029 está em [itens submetidos à homologação](#it
 
 ## Itens submetidos à homologação
 
-Rogério decidiu os itens em 28/12/2026. Aprovou 1 a 8 e 10 a 13, vários com complementações. O item 9 recebeu parecer favorável na revisão independente de 28/12/2026 e permanece condicionado à aprovação formal de Rogério.
+Rogério decidiu os itens em 28/12/2026. Aprovou 1 a 8 e 10 a 13, vários com complementações. O item 9 recebeu parecer favorável na revisão independente de 28/12/2026 e foi aprovado formalmente por Rogério em DEC-030, concluindo a homologação da baseline de produto 1.0.
 
 A tabela mostra a recomendação como foi submetida. **O que vale é o texto da decisão**, no [registro de decisões](#registro-de-decisões).
 
@@ -96,7 +97,7 @@ A tabela mostra a recomendação como foi submetida. **O que vale é o texto da 
 | 6 | RNF-004 vira requisito derivado formal. O reenvio da mesma solicitação não cria outro registro e devolve o resultado original | RNF-004, RN-004, RN-013, QST-013 | Aprovado: DEC-023 |
 | 7 | A meta de 5 segundos fica como foi decidida, sem percentil | RNF-008 | Aprovado: DEC-024 |
 | 8 | Conta como perda a consulta válida que termina em timeout, recusa por excesso de carga ou erro do serviço. Saldo incorreto é falha de integridade | QST-020 | Aprovado: DEC-025 |
-| 9 | Os objetivos, os requisitos derivados e as regras derivadas valem como escritos | OBJ-001 a OBJ-004, RF-003, RF-004, RN-020, RN-021, RN-023 e medida de RNF-001 | **Revisado com parecer favorável; aguarda aprovação formal** |
+| 9 | Os objetivos, os requisitos derivados e as regras derivadas valem como escritos | OBJ-001 a OBJ-004, RF-003, RF-004, RN-020, RN-021, RN-023 e medida de RNF-001 | Aprovado: DEC-030 |
 | 10 | As justificativas das decisões continuam identificadas como análise de apoio, salvo as que Rogério confirmar | DEC-007 a DEC-016 | Aprovado: DEC-026 |
 | 11 | As exclusões de escopo e as evoluções futuras do PRD valem como escritas, inclusive a ausência de interface visual | QST-007 | Aprovado: DEC-027 |
 | 12 | O relatório informa até quando está atualizado | QST-019, RN-012 | Aprovado: DEC-028 |
@@ -114,7 +115,7 @@ A tabela mostra a recomendação como foi submetida. **O que vale é o texto da 
 | RN-021, só a evolução | A passagem de ativo para estornado |
 | RN-023 | O período da consulta, com os dois extremos incluídos |
 
-Os critérios de aceite que verificam esses elementos fizeram parte da mesma conferência. O parecer foi favorável a todos eles; a aprovação formal está pendente. A revisão também confirmou que recusas de consultas válidas por excesso de carga contam como perdas e que o conflito de identificação se aplica tanto a lançamentos quanto a estornos.
+Os critérios de aceite que verificam esses elementos fizeram parte da mesma conferência. O parecer foi favorável a todos eles, e a aprovação formal está registrada em DEC-030. A revisão também confirmou que recusas de consultas válidas por excesso de carga contam como perdas e que o conflito de identificação se aplica tanto a lançamentos quanto a estornos.
 
 ### Análise de apoio dos itens
 
@@ -127,7 +128,7 @@ As análises dos itens 4, 5, 6, 8 e 12 estão em [questões decididas](#questõe
 | 2 | Evita uma funcionalidade de saldo de abertura que o enunciado não pede | Informar um saldo de abertura por comerciante | O dinheiro inicial aparece como crédito no total do primeiro dia | Regras, PRD (CA-029) |
 | 3 | O enunciado está em português e não cita moeda | Várias moedas, com saldo separado por moeda | Todos os valores e exemplos usam reais e centavos | Regras, PRD (exclusões, CA-033) |
 | 7 | DEC-013 não prevê percentil, e criar um mudaria a decisão | Exigir a meta em parte dos casos; exigir em todos, sem revisão | As medições registram todos os tempos, inclusive o maior. Só evidência e nova aprovação mudam a meta | PRD (RNF-008, CA-018) |
-| 9 | São consequências das decisões e do enunciado, conferidas pelos exemplos numéricos | Rever a regra apontada | Após parecer favorável e aprovação formal, passam a aprovados | Visão, regras, PRD |
+| 9 | São consequências das decisões e do enunciado, conferidas pelos exemplos numéricos | Rever a regra apontada | Aprovação formal registrada em DEC-030 após parecer favorável | Visão, regras, PRD |
 | 10 | Até a submissão, Rogério tinha expressado só o motivo de DEC-016 | Confirmar, reescrever ou retirar cada justificativa | O texto não atribui a ele motivos que não apresentou | Este documento |
 | 11 | Nada na lista é pedido no enunciado, e o prazo é curto | Trazer algum item para o escopo | Escopo fechado. As evoluções alimentam ENT-015 | PRD |
 | 13 | O README precisa explicar "como rodar localmente" (ENU-RT) | Oferecer um ambiente já publicado | As instruções não podem exigir conta paga | Requisitos de entrega |
@@ -463,11 +464,11 @@ Antes da descoberta, houve um estudo preliminar de arquitetura. Ele é material 
 
 ### Na revisão independente de 28/12/2026
 
-Todas foram tratadas e verificadas na revisão independente de 28/12/2026. A homologação formal ainda depende da aprovação do responsável.
+Todas foram tratadas e verificadas na revisão independente de 28/12/2026. A baseline de produto foi homologada pelo responsável em DEC-030.
 
 | ID | Inconsistência | Tratamento |
 | --- | --- | --- |
-| INC-R01 | Homologação anunciada na publicação, com documentos ainda em Draft | Metadados passam a "candidata revisada à versão 1.0", com a homologação condicionada à aprovação formal |
+| INC-R01 | Homologação anunciada na publicação, com documentos ainda em Draft | Metadados atualizados para "Homologado, versão 1.0" após revisão independente e aprovação formal (DEC-030) |
 | INC-R02 | Aprovações pendentes espalhadas | Reunidas em [itens submetidos à homologação](#itens-submetidos-à-homologação) |
 | INC-R03 | RF-004, RNF-008, jornadas, glossário e indicadores davam a entender que todo registro entra no saldo | Passam a falar em efeitos de lançamentos e estornos, com base nas movimentações efetivas (DEC-016) |
 | INC-R04 | Lançamento imutável, mas com situação que muda | Dados originais separados da situação (RN-008, RN-021) |

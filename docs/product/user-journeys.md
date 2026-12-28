@@ -1,6 +1,6 @@
 # Jornadas dos usuários
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 O enunciado cita só o comerciante e não descreve a rotina dele. As jornadas são uma construção nossa a partir dos requisitos, sem entrevista com usuários reais.
 

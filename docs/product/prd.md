@@ -1,6 +1,6 @@
 # PRD: requisitos do produto
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 Os códigos de origem (ENU, EMAIL) estão no [README](README.md#5-fontes-de-informação). Os requisitos de entrega do desafio ficam em [delivery-requirements.md](delivery-requirements.md).
 
@@ -51,7 +51,7 @@ A Cash Flow Platform não cria, altera nem gerencia comerciantes. O serviço de 
 | RF-005 | O comerciante corrige um lançamento por meio de um estorno integral e único, que faz referência ao original e conta na data efetiva dele | Decisão aprovada | DEC-010, DEC-015. O enunciado não pede correção | OBJ-001, OBJ-002 |
 | RF-006 | O comerciante consulta os próprios lançamentos por período ou de um único dia, em qualquer situação, inclusive os estornados | Decisão aprovada | DEC-014. O enunciado não pede a consulta | OBJ-001 |
 
-RF-003, RF-004 e a medida de RNF-001 receberam parecer favorável da revisão independente e aguardam aprovação formal ([item 9](assumptions.md#itens-submetidos-à-homologação)).
+RF-003, RF-004 e a medida de RNF-001 foram homologados em DEC-030 após a revisão independente ([item 9](assumptions.md#itens-submetidos-à-homologação)).
 
 ### RF-001: dados do lançamento
 
@@ -95,7 +95,7 @@ Logo após um lançamento ou estorno, a consulta e o relatório podem divergir p
 
 | ID | Requisito | Classe | Origem | Medida |
 | --- | --- | --- | --- | --- |
-| RNF-001 | O controle de lançamentos não fica indisponível se o consolidado diário cair | Explícito | ENU-NF | Registro, estorno e consulta de lançamentos funcionam com o consolidado parado |
+| RNF-001 | O controle de lançamentos não fica indisponível se o consolidado diário cair | Explícito quanto ao controle; a extensão da medida a estorno e consulta é decisão do projeto | ENU-NF, DEC-030 | Registro, estorno e consulta de lançamentos funcionam com o consolidado parado |
 | RNF-002 | Em dias de pico, o consolidado recebe 50 requisições por segundo | Explícito. A duração da medição é decisão aprovada | ENU-NF, DEC-025 | 50 consultas válidas por segundo, por 5 minutos |
 | RNF-003 | Nesse pico, a perda máxima é de 5% das requisições. O projeto aplica o limite só às consultas ao consolidado | Explícito quanto ao número. A aplicação às consultas e a forma de contar são decisões aprovadas | ENU-NF, DEC-012, DEC-025 | Até 750 perdas em 15.000 consultas. Timeout, recusa indevida e erro do serviço são perdas |
 | RNF-004 | Integridade financeira: nenhum lançamento ou estorno confirmado se perde ou se repete, e cada movimentação efetiva compõe totais e saldos exatamente uma vez | Derivado, formalizado por decisão aprovada | ENU-DS: o saldo depende dos lançamentos. ENU-PA cita integridade. DEC-012, DEC-016, DEC-023 | Zero diferenças no histórico, nos totais, no resultado e no saldo, conferidos em separado |
@@ -226,8 +226,8 @@ O enunciado não cita integração com sistemas externos. DEP-001 vem de decisã
 
 | Dependência | Afeta |
 | --- | --- |
-| Revisão independente desta documentação, inclusive do item 9 | Homologação da versão 1.0 |
-| Aprovação formal de Rogério, depois da revisão | Homologação da versão 1.0 |
+| Revisão independente desta documentação, inclusive do item 9 (concluída em 28/12/2026) | Homologação da versão 1.0 |
+| Aprovação formal de Rogério, depois da revisão (concluída em DEC-030) | Homologação da versão 1.0 |
 | Repositório público no GitHub | Entrega (ENT-006) |
 
 ## Riscos de produto
@@ -241,7 +241,7 @@ Probabilidade e impacto são avaliações qualitativas nossas.
 | RIS-003 | O comerciante decidir com base em saldo desatualizado, sem saber | Média | Médio | Meta de DEC-013 e indicação da última atualização (DEC-028), sem apresentá-la como garantia de completude |
 | RIS-004 | Requisitos moldados por ideias de solução anteriores à descoberta | Média | Médio | Rastrear cada requisito à fonte e definir a arquitetura a partir da versão homologada |
 | RIS-005 | Escopo crescer e comprometer testes, README ou execução local, que são eliminatórios | Média | Alto | Exclusões aprovadas em DEC-027. Tratar extras como evolução |
-| RIS-006 | Prazo insuficiente para arquitetura, código, testes e README, que ainda não começaram em 28/12/2026 e são eliminatórios. A entrega é em 30/12/2026 | Alta | Alto | Concluir a homologação e manter o escopo fechado |
+| RIS-006 | Prazo insuficiente para arquitetura, código, testes e README, que ainda não começaram em 28/12/2026 e são eliminatórios. A entrega é em 30/12/2026 | Alta | Alto | Manter o escopo homologado fechado e priorizar os requisitos eliminatórios |
 | RIS-007 | Hipóteses ficarem sem validação, pois não há acesso a um comerciante real | Alta | Médio | Declarar as hipóteses no repositório |
 | RIS-008 | Arquivos de trabalho que não são documentação do projeto irem para o repositório público | Média | Médio | Levar só os arquivos escolhidos (DEC-017) |
 | RIS-009 | A dependência do cadastro externo interromper o registro de lançamentos | Média | Alto | Tratar QST-015 na arquitetura |
@@ -260,10 +260,10 @@ Fora desta entrega. A lista serve de base para ENT-015.
 
 ## Homologação
 
-Em 28/12/2026, Rogério aprovou os itens 1 a 8 e 10 a 13, com complementações, registradas em DEC-018 a DEC-029. O item 9, dos objetivos, requisitos e regras derivados, recebeu parecer favorável na revisão independente de 28/12/2026. O detalhe está em [itens submetidos à homologação](assumptions.md#itens-submetidos-à-homologação).
+Em 28/12/2026, Rogério aprovou os itens 1 a 8 e 10 a 13, com complementações, registradas em DEC-018 a DEC-029. O item 9, dos objetivos, requisitos e regras derivados, foi aprovado em DEC-030 após parecer favorável da revisão independente de 28/12/2026. O detalhe está em [itens submetidos à homologação](assumptions.md#itens-submetidos-à-homologação).
 
-A revisão independente concluiu que não há impedimentos de conteúdo à homologação de produto. A versão ainda não está homologada formalmente pelo responsável.
+A baseline de produto 1.0 está homologada pelo responsável em DEC-030. Esta homologação é documental e não representa a validação da arquitetura, da implementação ou dos testes da solução.
 
 ## Questões em aberto
 
-DEC-007 a DEC-029 decidiram todas as questões de produto. Restam três, que pertencem à arquitetura e não impedem a homologação: QST-010 (segurança), QST-011 (metas sem número) e QST-015 (falta de resposta do cadastro). O detalhe está em [assumptions.md](assumptions.md#questões-em-aberto).
+As decisões de produto estão consolidadas em DEC-007 a DEC-030. Restam três, que pertencem à arquitetura e não impedem a homologação: QST-010 (segurança), QST-011 (metas sem número) e QST-015 (falta de resposta do cadastro). O detalhe está em [assumptions.md](assumptions.md#questões-em-aberto).

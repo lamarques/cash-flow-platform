@@ -12,10 +12,10 @@ Cash Flow Platform é a denominação atribuída ao produto no contexto deste pr
 
 **Responsável pelo projeto:** Rogério Lamarques.
 
-**Situação da baseline:** Draft, candidata revisada à versão 1.0, de
-28/12/2026. Ela incorpora as decisões DEC-018 a DEC-029. A revisão
-técnica independente foi concluída com parecer favorável. A homologação
-formal depende da aprovação do responsável. A situação de cada item está em
+**Situação da baseline:** Homologada, versão 1.0, em 28/12/2026.
+A versão incorpora as decisões DEC-007 a DEC-030, com revisão técnica
+independente concluída e aprovação formal do responsável. A situação
+de cada item está em
 [itens submetidos à homologação](assumptions.md#itens-submetidos-à-homologação).
 
 ## 2. Objetivos da documentação
@@ -98,8 +98,9 @@ classificadas conforme os identificadores abaixo.
 | `F01.2` | Decisões relacionadas às questões QST-009, QST-016 e QST-017 | Definições de produto, 21/12/2026 |
 | `F01.3` | Saneamento documental e preparação da versão 1.0 | Definição interna do projeto, 28/12/2026 |
 | `F01.4` | Decisões sobre os itens submetidos à homologação | Definições de produto, 28/12/2026 |
+| `F01.5` | Revisão final e homologação da baseline de produto 1.0 | Aprovação de produto, 28/12/2026 |
 
-As referências internas `F01` e `F01.1` a `F01.4` identificam
+As referências internas `F01` e `F01.1` a `F01.5` identificam
 direcionamentos e decisões do projeto, não constituindo
 exigências estabelecidas pela Verity.
 

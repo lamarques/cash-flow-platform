@@ -1,6 +1,6 @@
 # Matriz de rastreabilidade
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 ## Do enunciado aos critérios de aceite
 
@@ -47,6 +47,7 @@ Estes itens não são exigência explícita da Verity.
 | DEC-027 | QST-007, item 11 | Exclusões do PRD | Nenhuma | Nenhum: é limite de escopo | Nenhuma |
 | DEC-028 | QST-019 | RF-002 | RN-012 | CA-013 | Nenhuma |
 | DEC-029 | Item 13 | ENT-005 | Nenhuma | Conferência de ENT-005 | Nenhuma |
+| DEC-030 | Item 9 e homologação | OBJ-001 a OBJ-004, RF-003, RF-004, RNF-001 (medida) | RN-020, RN-021, RN-023 | CA-001, CA-003, CA-004, CA-005, CA-006, CA-010, CA-016, CA-017, CA-020, CA-021, CA-022, CA-024, CA-026, CA-027, CA-031, CA-035 | Nenhuma |
 
 ## Entrega
 
@@ -72,6 +73,6 @@ RNF-005 a RNF-007 vêm do objetivo do desafio e não de um objetivo do comercian
 
 - RNF-006 e RNF-007 não têm critério de aceite até a decisão de QST-011.
 - RN-019 é um limite de escopo e não tem critério.
-- OBJ-001 a OBJ-004, RF-003, RF-004, RN-020, RN-021, RN-023 e a medida de RNF-001 receberam parecer favorável da revisão independente e aguardam aprovação formal ([item 9](assumptions.md#itens-submetidos-à-homologação)).
+- OBJ-001 a OBJ-004, RF-003, RF-004, RN-020, RN-021, RN-023 e a medida de RNF-001 foram revisados e homologados em DEC-030 ([item 9](assumptions.md#itens-submetidos-à-homologação)).
 - CA-015 depende de QST-010, na arquitetura.
 - A ligação com ADRs, componentes, histórias e testes será feita nas próximas fases, depois da homologação do PRD. O que a arquitetura precisa resolver está em [pendências para a arquitetura](assumptions.md#pendências-para-a-arquitetura).

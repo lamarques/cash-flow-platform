@@ -1,6 +1,6 @@
 # Requisitos de entrega do desafio
 
-Status: Draft, candidata revisada à versão 1.0, de 28/12/2026. Revisão técnica independente concluída; a homologação formal depende da aprovação de Rogério Lamarques.
+Status: Homologado, versão 1.0, em 28/12/2026. Revisão técnica independente concluída e aprovação formal de Rogério Lamarques.
 
 Este catálogo trata do que a empresa avaliadora espera receber. O que o comerciante precisa está no [PRD](prd.md).
 
@@ -20,7 +20,7 @@ A coluna "Situação" retrata 28/12/2026.
 | ENT-004 | README que explica como a aplicação funciona | Eliminatório | ENU-RT | Uma pessoa sem contexto entende o fluxo | Não iniciado |
 | ENT-005 | README com instruções claras para rodar localmente | Eliminatório | ENU-RT, EMAIL | Execução em máquina limpa, só com o README e sem contratar serviços externos (DEC-029) | Não iniciado |
 | ENT-006 | Repositório público no GitHub | Eliminatório | ENU-RT, EMAIL | O link abre sem login | Atendido: `lamarques/cash-flow-platform` |
-| ENT-007 | Toda a documentação do projeto no repositório | Eliminatório | ENU-RT, EMAIL | Conferência com o índice da documentação | Documentação de produto atualizada com a candidata revisada à versão 1.0. Faltam a homologação formal, a arquitetura e o README de execução. O diário interno não faz parte (DEC-017) |
+| ENT-007 | Toda a documentação do projeto no repositório | Eliminatório | ENU-RT, EMAIL | Conferência com o índice da documentação | Documentação de produto homologada e publicada na versão 1.0. Faltam a arquitetura e o README de execução. O diário interno não faz parte (DEC-017) |
 | ENT-008 | Resposta ao e-mail com o link do repositório, até 30/12/2026 | Solicitado | EMAIL | E-mail enviado por Rogério | Não iniciado |
 | ENT-009 | Registro de decisões arquiteturais, diagramas e fluxos de dados | Solicitado | ENU-OD, Documentação | Documentos aprovados no repositório | Pendente, fase de arquitetura |
 | ENT-010 | Escolha justificada de padrões arquiteturais, com trade-offs | Solicitado | ENU-OD, Padrões Arquiteturais | Cada decisão cita alternativas e custos | Pendente, fase de arquitetura |
