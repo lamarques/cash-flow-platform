@@ -85,6 +85,44 @@ services:
     healthcheck: *saude-da-api
     restart: unless-stopped
 
+  # ----- Só para testes: docker compose --profile teste run --rm <serviço> -----
+
+  # Testes automatizados, para quem não tem o SDK do .NET.
+  testes:
+    profiles: [teste]
+    build: { context: ., target: testes }
+    environment:
+      TESTES_POSTGRES: Host=testes-db;Username=postgres;Password=teste
+    depends_on:
+      testes-db: { condition: service_healthy }
+
+  testes-db:
+    profiles: [teste]
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: teste
+    tmpfs: /var/lib/postgresql
+    healthcheck: *saude-do-banco
+
+  carga:
+    profiles: [teste]
+    image: grafana/k6:2.4.0
+    command: run --quiet /carga/pico.js
+    environment: [TAXA, SEGUNDOS, REGISTROS, VUS]
+    volumes:
+      - ./infra/carga:/carga:ro
+
+  # Refaz os totais a partir do razão e compara com o Consolidado.
+  conferencia:
+    profiles: [teste]
+    image: postgres:18-alpine
+    entrypoint: ["sh", "/conferencia/conferir.sh"]
+    environment:
+      SENHA_LANCAMENTOS: dono-local
+      SENHA_CONSOLIDADO: dono-local
+    volumes:
+      - ./infra/conferencia:/conferencia:ro
+
 volumes:
   lancamentos-dados:
   consolidado-dados:
