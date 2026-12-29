@@ -1,4 +1,4 @@
-Pico: 50 consultas/s e 10 registros/s por 300 s, em 2026-12-29T13:00:30.084Z
+Pico: 50 consultas/s e 10 registros/s por 300 s, em 2026-12-29T13:56:23.524Z
 
 Consultas oferecidas   15000
   atendidas            15000
@@ -8,18 +8,33 @@ Consultas oferecidas   15000
     recusadas          0
     com erro           0
 Saldos incorretos      0
-Atraso de consolidação mediana 503 ms, maior 1053 ms, em 285 medidas
-Tempo de consulta      p95 2.5 ms, p99 3.6 ms, maior 14.8 ms
-Tempo de registro      p95 4.3 ms, p99 6.7 ms, maior 29.3 ms
-Registros com falha    0
+
+Registros oferecidos   3001
+  confirmados          3001
+  não iniciados        0
+  com falha            0
+  interrompidos        0
+
+Medidas de atraso      285
+  concluídas           285: mediana 495 ms, p95 991 ms, maior 1056 ms
+  não concluídas       0 (sem confirmação, saldo incorreto ou mais de 30 s)
+  interrompidas        0
+
+Tempo de consulta      p95 2.6 ms, p99 3.7 ms, maior 14.6 ms
+Tempo de registro      p95 4.6 ms, p99 6.3 ms, maior 40.6 ms
 
 Metas:
   [atingida] consultas_atendidas: count>=14250
+  [atingida] medida_aberta: value==0
   [atingida] saldos_incorretos: count==0
+  [atingida] registros_confirmados: count>=3000
+  [atingida] medidas_concluidas: count>=50
   [atingida] http_req_duration{scenario:consulta}: p(95)<=300
-  [atingida] atraso_ms: max<=5000
   [atingida] http_req_duration{scenario:registro}: p(95)<=500
-  [atingida] registros_com_falha: count==0
-Razão: 7326 registros, dos quais 468 estornos. Lacunas na sequência: 0.
+  [atingida] atraso_ms: max<=5000
+  [atingida] medidas_nao_concluidas: count==0
+Operações confirmadas: 3586 confirmações, de 3586 lançamentos distintos.
+  Ausentes no razão: 0. Com dados diferentes: 0. No razão sem confirmação: 0.
+Razão: 3586 registros, dos quais 125 estornos. Lacunas na sequência: 0.
 Comparação de créditos, débitos, resultado e saldo acumulado em 151 dias com movimento.
 OK: nenhuma diferença.

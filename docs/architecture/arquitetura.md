@@ -170,15 +170,16 @@ sequenceDiagram
 
 A posição é avançada **antes** dos totais, dentro da transação. A segunda instância espera nessa linha, percebe que a posição mudou e desiste sem somar nada.
 
-**O que é conferido em cada página, antes de aplicar:**
+**O que é conferido em cada página, antes de confirmar:**
 
-| Conferência | Resultado se falhar |
-| --- | --- |
-| A versão do contrato é conhecida | Bloqueio |
-| `limiteSeguro` não é menor que a posição, e `idAnterior` é o movimento que o Consolidado aplicou por último | Bloqueio por histórico divergente ([seção 6.4](#64-restauração-do-banco-de-lançamentos)) |
-| Página vazia só quando `limiteSeguro` é igual à posição | Bloqueio. Vazia com movimentos pendentes é defeito, e **não** ausência de novidade |
-| As sequências são p+1, p+2, sem lacuna, repetição ou troca de ordem | Aplica as anteriores e bloqueia |
-| Nenhuma sequência passa de `limiteSeguro`, e o conteúdo é válido | Aplica as anteriores e bloqueia |
+| Conferência | Resultado se falhar | Código do bloqueio |
+| --- | --- | --- |
+| A resposta segue o contrato, em uma versão conhecida | Bloqueio | `RESPOSTA_ILEGIVEL`, `VERSAO_DESCONHECIDA` |
+| `limiteSeguro` não é menor que a posição, e `idAnterior` é o movimento que o Consolidado aplicou por último | Bloqueio por histórico divergente ([seção 6.4](#64-restauração-do-banco-de-lançamentos)) | `HISTORICO_DIVERGENTE` |
+| Página vazia só quando `limiteSeguro` é igual à posição | Bloqueio. Vazia com movimentos pendentes é defeito, e **não** ausência de novidade | `PAGINA_INCOMPLETA` |
+| As sequências são p+1, p+2, sem lacuna, repetição ou troca de ordem | Aplica as anteriores e bloqueia | `LACUNA_NA_SEQUENCIA` |
+| Nenhuma sequência passa de `limiteSeguro`, e o conteúdo é válido | Aplica as anteriores e bloqueia | `LIMITE_INCOERENTE`, `MOVIMENTO_INVALIDO` |
+| Nenhum total do dia fica negativo, conferido pelo banco ao aplicar | Aplica as anteriores e bloqueia | `TOTAL_NEGATIVO` |
 
 Uma página parcial, contínua mas menor que o limite declarado, é aplicada, e a busca segue sem pausa. Ela não atualiza `ultimaSincronizacao`.
 
@@ -362,7 +363,7 @@ As metas e a forma de medir estão em [QST-011](drivers-e-alternativas.md#61-qst
 
 ~~~mermaid
 flowchart LR
-    nav["Terminal do avaliador<br/>curl ou arquivo .http"]
+    nav["Terminal do avaliador<br/>curl"]
     subgraph dc["Docker Compose"]
         kc["identidade<br/>Keycloak :8080"]
         la["lancamentos-api :5001"]

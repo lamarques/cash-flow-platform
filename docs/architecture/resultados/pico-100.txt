@@ -1,4 +1,4 @@
-Pico: 100 consultas/s e 10 registros/s por 60 s, em 2026-12-29T13:12:06.015Z
+Pico: 100 consultas/s e 10 registros/s por 60 s, em 2026-12-29T14:07:58.794Z
 
 Consultas oferecidas   6001
   atendidas            6001
@@ -8,18 +8,33 @@ Consultas oferecidas   6001
     recusadas          0
     com erro           0
 Saldos incorretos      0
-Atraso de consolidação mediana 557 ms, maior 1027 ms, em 60 medidas
-Tempo de consulta      p95 2.0 ms, p99 3.2 ms, maior 11.5 ms
-Tempo de registro      p95 4.1 ms, p99 5.5 ms, maior 10.4 ms
-Registros com falha    0
+
+Registros oferecidos   600
+  confirmados          600
+  não iniciados        0
+  com falha            0
+  interrompidos        0
+
+Medidas de atraso      57
+  concluídas           57: mediana 597 ms, p95 975 ms, maior 1037 ms
+  não concluídas       0 (sem confirmação, saldo incorreto ou mais de 30 s)
+  interrompidas        0
+
+Tempo de consulta      p95 2.0 ms, p99 2.9 ms, maior 10.3 ms
+Tempo de registro      p95 4.2 ms, p99 6.0 ms, maior 9.4 ms
 
 Metas:
-  [atingida] consultas_atendidas: count>=5700
-  [atingida] registros_com_falha: count==0
-  [atingida] http_req_duration{scenario:consulta}: p(95)<=300
-  [atingida] atraso_ms: max<=5000
-  [atingida] http_req_duration{scenario:registro}: p(95)<=500
   [atingida] saldos_incorretos: count==0
-Razão: 14288 registros, dos quais 1118 estornos. Lacunas na sequência: 0.
+  [atingida] http_req_duration{scenario:consulta}: p(95)<=300
+  [atingida] http_req_duration{scenario:registro}: p(95)<=500
+  [atingida] medida_aberta: value==0
+  [atingida] medidas_nao_concluidas: count==0
+  [atingida] consultas_atendidas: count>=5700
+  [atingida] registros_confirmados: count>=600
+  [atingida] medidas_concluidas: count>=10
+  [atingida] atraso_ms: max<=5000
+Operações confirmadas: 10844 confirmações, de 10544 lançamentos distintos.
+  Ausentes no razão: 0. Com dados diferentes: 0. No razão sem confirmação: 0.
+Razão: 10544 registros, dos quais 774 estornos. Lacunas na sequência: 0.
 Comparação de créditos, débitos, resultado e saldo acumulado em 151 dias com movimento.
 OK: nenhuma diferença.

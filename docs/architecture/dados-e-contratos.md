@@ -178,7 +178,9 @@ Formato `application/problem+json`, com `codigo` estável para uso por programas
 
 | HTTP | `codigo` | Quando |
 | --- | --- | --- |
-| 400 | `CHAVE_OPERACAO_AUSENTE`, `TIPO_INVALIDO`, `VALOR_INVALIDO`, `VALOR_COM_PRECISAO_EXCESSIVA`, `DATA_FUTURA`, `DATA_INVALIDA`, `PERIODO_INVALIDO`, `PEDIDO_INVALIDO` | Pedido inválido |
+| 400 | `CHAVE_OPERACAO_AUSENTE`, `TIPO_INVALIDO`, `VALOR_INVALIDO`, `VALOR_COM_PRECISAO_EXCESSIVA`, `DATA_FUTURA`, `PERIODO_INVALIDO` | Pedido que uma regra recusa |
+| 400 | `DATA_INVALIDA` | Data fora do formato na consulta do consolidado |
+| 400 | `PEDIDO_INVALIDO` | Corpo ilegível, campo desconhecido, `dataEfetiva` fora do formato, descrição ou paginação fora do limite |
 | 401 | | Sem credencial válida |
 | 403 | | Sem permissão ou sem `comerciante_id` |
 | 404 | `LANCAMENTO_NAO_ENCONTRADO` | Não existe **ou** pertence a outro comerciante |
@@ -186,6 +188,7 @@ Formato `application/problem+json`, com `codigo` estável para uso por programas
 | 409 | `LANCAMENTO_JA_ESTORNADO`, `ESTORNO_NAO_PODE_SER_ESTORNADO` | Regra de estorno |
 | 503 | `CONSOLIDADO_EM_CONSTRUCAO` | Primeira sincronização ou reconstrução em andamento |
 | 503 | `SERVICO_INDISPONIVEL` | Banco fora do ar ou espera esgotada. Um registro pode ter sido confirmado: repita com a mesma chave |
+| 500 | `ERRO_INTERNO` | Falha inesperada. Vale a mesma orientação |
 
 ## 3. Contrato de integração
 
@@ -225,4 +228,4 @@ Authorization: Bearer <credencial do Consolidado, permissão movimentos:ler>
   "ultimaSincronizacao": "2026-12-28T20:15:04.002Z", "segundosDesdeSincronizacao": 0.8, "bloqueio": null }
 ~~~
 
-Com bloqueio, `bloqueio` traz a posição, o código, o motivo e o horário. `movimentosPendentes` usa o último limite conhecido. Se a busca estiver falhando, o número pode estar defasado, e `segundosDesdeSincronizacao` é o sinal confiável.
+Com bloqueio, `bloqueio` traz a posição, o código, o motivo e o horário. Os códigos estão na [seção 3.3 da arquitetura](arquitetura.md#33-consolidar). `movimentosPendentes` usa o último limite conhecido. Se a busca estiver falhando, o número pode estar defasado, e `segundosDesdeSincronizacao` é o sinal confiável.

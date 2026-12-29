@@ -45,7 +45,7 @@ Um teste aprovado é evidência, e não homologação. O aceite dos critérios c
 
 ## 3. Critérios de aceite e o que os verifica
 
-Os resultados estão em [testes e resultados](testes-e-resultados.md). Cada teste traz no nome o código do critério.
+Os resultados estão em [testes e resultados](testes-e-resultados.md). Os testes de um critério trazem o código dele no nome. Onde o vínculo é indireto, a tabela diz o que o teste cobre.
 
 | Critério | O que exige | Verificação |
 | --- | --- | --- |
@@ -53,15 +53,15 @@ Os resultados estão em [testes e resultados](testes-e-resultados.md). Cada test
 | CA-002 | Tipo ou valor ausente ou inválido | Lancamentos.Testes: DominioTestes, RegistroTestes |
 | CA-003, CA-004 | Parcelas do dia, só com lançamentos do dia | Consolidado.Testes: RelatorioTestes |
 | CA-005 | Lançamentos funciona com o Consolidado parado | Sistema.Testes: IntegracaoTestes. Ensaio de queda |
-| CA-006 | Recuperação sem falta nem repetição | Consolidado.Testes: ConsolidacaoTestes. Sistema.Testes: IntegracaoTestes. Ensaio de queda, com conferência independente |
+| CA-006 | Recuperação sem falta nem repetição | Consolidado.Testes: ConsolidacaoTestes. Sistema.Testes: IntegracaoTestes. Ensaio de queda, com conferência independente de cada operação confirmada |
 | CA-007 | 50 consultas/s por 5 minutos, até 5% de perda | Teste de pico |
 | CA-008 | Consolidado de um comerciante não alcança o do outro | Sistema.Testes: IsolamentoTestes |
 | CA-009, CA-029, CA-035 | Saldo anterior, acumulado e dia sem movimento | Consolidado.Testes: RelatorioTestes |
 | CA-010 | Estorno preserva o original | Lancamentos.Testes: DominioTestes, EstornoTestes |
-| CA-011, CA-034 | Data atual, passada, futura e ausente | Lancamentos.Testes: DominioTestes, RegistroTestes, ViradaDoDiaTestes |
+| CA-011, CA-034 | Data atual, passada, futura e ausente | Lancamentos.Testes: DominioTestes, RegistroTestes. ViradaDoDiaTestes, quanto à meia-noite de São Paulo |
 | CA-012, CA-033 | Valor não positivo ou com precisão excessiva | Lancamentos.Testes: DominioTestes, RegistroTestes |
 | CA-013 | Última atualização, sem garantia de completude | Consolidado.Testes: RelatorioTestes |
-| CA-014, CA-032 | Reenvio e conflito de lançamento, também simultâneos | Lancamentos.Testes: RegistroTestes |
+| CA-014, CA-032 | Reenvio e conflito, também simultâneos | Lancamentos.Testes: RegistroTestes. EstornoTestes, quanto ao conflito que envolve estorno |
 | CA-015 | Acesso negado a quem não se identifica | Sistema.Testes: CredenciaisTestes |
 | CA-016, CA-017, CA-027 | Retroativo e estornos mudam os dias seguintes | Consolidado.Testes: RelatorioTestes |
 | CA-018 | Efeito em até 5 segundos | Sistema.Testes: IntegracaoTestes, sem carga. Teste de pico, com carga |
@@ -76,11 +76,24 @@ RNF-006 e RNF-007 não têm critério na baseline. As metas do projeto para eles
 
 ## 4. Ressalvas da revisão independente
 
+### 4.1 Revisão da arquitetura
+
 | Ressalva | Tratamento | Verificação |
 | --- | --- | --- |
 | 1. Continuidade e completude das páginas, inclusive a vazia com pendentes | [Seção 3.3](arquitetura.md#33-consolidar), `ConferenciaDaPagina` | Consolidado.Testes: ConferenciaTestes, ConsolidacaoTestes |
 | 2. Reconstrução exclusiva | [Seção 6.3](arquitetura.md#63-movimento-defeituoso), geração da projeção | Consolidado.Testes: "Reconstrução exclusiva", dois testes |
 | 3. Riscos da restauração do banco de origem | [Seção 6.4](arquitetura.md#64-restauração-do-banco-de-lançamentos), id do último movimento | Consolidado.Testes: "Origem restaurada". O procedimento de banco não foi ensaiado |
 | 4. Situação de RF-001 e resposta idempotente | [Contrato do registro](dados-e-contratos.md#registrar), [ADR-0006](adr/0006-idempotencia-no-lancamento.md) | Lancamentos.Testes: "RF-001 com DEC-023" |
-| 5. Carga conta as consultas não iniciadas e separa atraso de incorreção | [Teste de pico](testes-e-resultados.md#2-pico-do-consolidado) | O próprio medidor foi testado com falha provocada |
+| 5. Carga conta as consultas não iniciadas e separa atraso de incorreção | [Teste de pico](testes-e-resultados.md#2-pico-do-consolidado) | O próprio medidor foi testado com [falhas provocadas](testes-e-resultados.md#6-verificação-dos-medidores) |
 | 6. Isolamento e separação das credenciais | [Seção 5](arquitetura.md#5-segurança-e-isolamento) | Sistema.Testes: CredenciaisTestes, IsolamentoTestes |
+
+### 4.2 Revisão preliminar da implementação
+
+| Ajuste pedido | Tratamento | Verificação |
+| --- | --- | --- |
+| 1. Escritas não iniciadas pelo gerador | `infra/carga/pico.js` e `registro.js`: a meta compara os confirmados com os oferecidos | [Falha provocada](testes-e-resultados.md#6-verificação-dos-medidores) |
+| 2. Medições de atraso interrompidas | `infra/carga/pico.js`: toda medida iniciada tem desfecho, e a meta exige todas concluídas | [Falha provocada](testes-e-resultados.md#6-verificação-dos-medidores) |
+| 3. Conferência por identificador e dados | `infra/conferencia/conferir.sh` | [Adulteração provocada](testes-e-resultados.md#6-verificação-dos-medidores) e [resultado](testes-e-resultados.md#5-conferência-independente) |
+| 4. Alcance das amostras de atraso | [Alcance da amostra](testes-e-resultados.md#alcance-da-amostra-de-atraso) | [Todas as medidas](resultados/medidas-50.csv) |
+| 5. Reexecução na versão candidata | [Testes e resultados](testes-e-resultados.md) | Saídas em `resultados/` |
+| 6. Consistência entre código e documentos | Códigos de erro e de bloqueio, critérios e testes conferidos um a um | Esta matriz, [seção 3.3 da arquitetura](arquitetura.md#33-consolidar) e [erros](dados-e-contratos.md#erros) |

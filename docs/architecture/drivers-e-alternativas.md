@@ -357,11 +357,11 @@ Os 10 registros por segundo são uma escolha nossa para a carga de fundo, porque
 
 **Operação normal**, para RNF-008: todos os componentes no ar, sem movimentos acumulados no início e carga de até 50 consultas e 10 registros por segundo.
 
-**Atraso:** contado da confirmação recebida por quem registrou até o efeito aparecer no relatório de todos os dias afetados. O relatório do teste traz todas as medidas e o maior valor. Uma única medida acima de 5 segundos significa meta não atingida.
+**Atraso:** contado da confirmação recebida por quem registrou até o efeito aparecer no relatório de todos os dias afetados. O resultado do teste traz todas as medidas e o maior valor. Uma única medida acima de 5 segundos, ou uma medida iniciada que não terminou, significa meta não atingida. As medidas são uma amostra, com o [alcance declarado](testes-e-resultados.md#alcance-da-amostra-de-atraso) junto do resultado.
 
-**Integridade:** ao fim de cada teste de carga e de falha, uma conferência independente recalcula tudo a partir do histórico e compara com o Consolidado.
+**Integridade:** ao fim de cada teste de carga e de falha, uma conferência independente procura no histórico cada operação confirmada, compara os dados, recalcula os totais e compara com o Consolidado.
 
-**Perda:** contada sobre as consultas **oferecidas**, isto é, taxa vezes duração. Uma consulta que o gerador de carga não conseguiu iniciar também é perda. Sem isso, um serviço lento esconderia as próprias falhas.
+**Perda:** contada sobre as consultas **oferecidas**, isto é, taxa vezes duração. Uma consulta que o gerador de carga não conseguiu iniciar também é perda. Sem isso, um serviço lento esconderia as próprias falhas. Os registros oferecidos são contados do mesmo modo, com tolerância zero: não iniciado, interrompido ou sem confirmação impede a meta.
 
 **Atraso não é incorreção:** um saldo igual ao anterior, que estava certo, é atraso. Um saldo que não é o anterior nem o novo é incorreção, com tolerância zero.
 

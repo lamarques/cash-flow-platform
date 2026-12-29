@@ -142,7 +142,7 @@ Testes de carga e de queda, com o ambiente no ar:
 docker compose --profile teste run --rm carga                    # pico: 50 consultas/s por 5 minutos
 docker compose --profile teste run --rm -e SEGUNDOS=30 carga     # o mesmo, mais curto
 infra/ensaios/queda.sh                                           # mata o Consolidado, registra e mede a volta
-docker compose --profile teste run --rm conferencia              # refaz os saldos a partir do razão e compara
+docker compose --profile teste run --rm conferencia              # procura cada operação confirmada e refaz os saldos
 ~~~
 
 Resultado de 29/12/2026, em uma máquina virtual de 4 núcleos com todos os componentes juntos:
@@ -151,9 +151,10 @@ Resultado de 29/12/2026, em uma máquina virtual de 4 núcleos com todos os comp
 | --- | --- | --- |
 | Consultas perdidas no pico, em 15.000 oferecidas | 0 | Até 5%, da Verity |
 | Saldos incorretos | 0 | 0 |
-| Maior atraso do consolidado | 1,1 s | 5 s, do projeto |
+| Lançamentos confirmados na carga e ausentes ou diferentes no banco, em 10.544 | 0 | 0 |
+| Maior atraso do consolidado, em 285 medidas por amostragem | 1,1 s | 5 s, do projeto |
 | Falhas em Lançamentos com o Consolidado morto por 10 minutos | 0 | 0 |
-| Recuperação de 6.076 movimentos | 5,0 s | 60 s, do projeto |
+| Recuperação de 6.074 movimentos | 5,0 s | 60 s, do projeto |
 
 As condições e o que **não** foi verificado estão em [testes e resultados](docs/architecture/testes-e-resultados.md).
 
