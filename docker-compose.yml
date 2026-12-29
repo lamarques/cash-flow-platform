@@ -59,7 +59,7 @@ services:
   lancamentos-api:
     build: { context: ., args: { SERVICO: Lancamentos.Api } }
     environment:
-      ConnectionStrings__Banco: Host=lancamentos-db;Database=lancamentos;Username=lancamentos_app;Password=lancamentos-local
+      ConnectionStrings__Banco: Host=lancamentos-db;Database=lancamentos;Username=lancamentos_app;Password=lancamentos-local;GSS Encryption Mode=Disable
       Identidade__Metadados: http://identidade:8080/realms/cash-flow/.well-known/openid-configuration
       Identidade__ExigirHttps: "false"
     ports: ["127.0.0.1:5001:8080"]
@@ -72,7 +72,7 @@ services:
   consolidado-api:
     build: { context: ., args: { SERVICO: Consolidado.Api } }
     environment:
-      ConnectionStrings__Banco: Host=consolidado-db;Database=consolidado;Username=consolidado_app;Password=consolidado-local
+      ConnectionStrings__Banco: Host=consolidado-db;Database=consolidado;Username=consolidado_app;Password=consolidado-local;GSS Encryption Mode=Disable
       Identidade__Metadados: http://identidade:8080/realms/cash-flow/.well-known/openid-configuration
       Identidade__ExigirHttps: "false"
       Origem__Endereco: http://lancamentos-api:8080
