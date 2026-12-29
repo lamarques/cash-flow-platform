@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Lancamentos.Api/Lancamentos.Api.csproj" />
+    <ProjectReference Include="../../src/Consolidado.Api/Consolidado.Api.csproj" />
+    <ProjectReference Include="../Apoio/Apoio.csproj" />
+  </ItemGroup>
+</Project>

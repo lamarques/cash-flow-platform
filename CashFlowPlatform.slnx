@@ -8,5 +8,6 @@
     <Project Path="tests/Apoio/Apoio.csproj" />
     <Project Path="tests/Consolidado.Testes/Consolidado.Testes.csproj" />
     <Project Path="tests/Lancamentos.Testes/Lancamentos.Testes.csproj" />
+    <Project Path="tests/Sistema.Testes/Sistema.Testes.csproj" />
   </Folder>
 </Solution>
