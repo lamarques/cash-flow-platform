@@ -1,0 +1,90 @@
+# Ambiente local. As senhas e os segredos são exemplos públicos: não use fora da sua máquina.
+name: cash-flow
+
+x-saude-da-api: &saude-da-api
+  test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q 200"]
+  interval: 5s
+  timeout: 3s
+  retries: 12
+
+x-saude-do-banco: &saude-do-banco
+  # Por TCP: durante a criação das tabelas, o PostgreSQL só atende pelo soquete local.
+  test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+  interval: 3s
+  timeout: 3s
+  retries: 20
+
+services:
+  identidade:
+    image: keycloak/keycloak:26.8
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-local
+      # O emissor é sempre localhost:8080, visto de fora ou de dentro da rede dos contêineres.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./infra/identidade:/opt/keycloak/data/import:ro
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  lancamentos-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: lancamentos
+      POSTGRES_PASSWORD: dono-local
+      SENHA_DO_SERVICO: lancamentos-local
+    volumes:
+      - ./infra/lancamentos-db:/docker-entrypoint-initdb.d:ro
+      - lancamentos-dados:/var/lib/postgresql
+    healthcheck: *saude-do-banco
+
+  consolidado-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: consolidado
+      POSTGRES_PASSWORD: dono-local
+      SENHA_DO_SERVICO: consolidado-local
+    volumes:
+      - ./infra/consolidado-db:/docker-entrypoint-initdb.d:ro
+      - consolidado-dados:/var/lib/postgresql
+    healthcheck: *saude-do-banco
+
+  lancamentos-api:
+    build: { context: ., args: { SERVICO: Lancamentos.Api } }
+    environment:
+      ConnectionStrings__Banco: Host=lancamentos-db;Database=lancamentos;Username=lancamentos_app;Password=lancamentos-local
+      Identidade__Metadados: http://identidade:8080/realms/cash-flow/.well-known/openid-configuration
+      Identidade__ExigirHttps: "false"
+    ports: ["127.0.0.1:5001:8080"]
+    depends_on:
+      lancamentos-db: { condition: service_healthy }
+    healthcheck: *saude-da-api
+    restart: unless-stopped
+
+  # Lançamentos não aparece em depends_on: o Consolidado sobe e responde mesmo sem ele.
+  consolidado-api:
+    build: { context: ., args: { SERVICO: Consolidado.Api } }
+    environment:
+      ConnectionStrings__Banco: Host=consolidado-db;Database=consolidado;Username=consolidado_app;Password=consolidado-local
+      Identidade__Metadados: http://identidade:8080/realms/cash-flow/.well-known/openid-configuration
+      Identidade__ExigirHttps: "false"
+      Origem__Endereco: http://lancamentos-api:8080
+      Origem__EmissaoDeCredencial: http://identidade:8080/realms/cash-flow/protocol/openid-connect/token
+      Origem__Cliente: consolidado-servico
+      Origem__Segredo: segredo-local-consolidado-servico
+    ports: ["127.0.0.1:5002:8080"]
+    depends_on:
+      consolidado-db: { condition: service_healthy }
+    healthcheck: *saude-da-api
+    restart: unless-stopped
+
+volumes:
+  lancamentos-dados:
+  consolidado-dados:
