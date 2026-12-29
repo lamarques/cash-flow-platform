@@ -156,6 +156,8 @@ Resultado de 29/12/2026, em uma máquina virtual de 4 núcleos com todos os comp
 | Falhas em Lançamentos com o Consolidado morto por 10 minutos | 0 | 0 |
 | Recuperação de 6.074 movimentos | 5,0 s | 60 s, do projeto |
 
+O responsável pelo projeto repetiu os testes automatizados, o pico e a queda na própria máquina, também sem perdas nem diferenças. Lá, o maior atraso foi de 2,5 s, a consulta mais lenta levou 1,6 s e a recuperação, 8,2 s. O registro está em [validação local](docs/architecture/validacao-local.md).
+
 As condições e o que **não** foi verificado estão em [testes e resultados](docs/architecture/testes-e-resultados.md).
 
 ## Operação
@@ -199,6 +201,7 @@ Evoluções previstas: consolidação isolada por comerciante, métricas e alert
 | [Dados e contratos](docs/architecture/dados-e-contratos.md) | Modelo de dados, APIs e contrato de integração |
 | [Rastreabilidade](docs/architecture/rastreabilidade.md) | Do requisito ao teste |
 | [Testes e resultados](docs/architecture/testes-e-resultados.md) | O que foi medido, em que condições e com que limites |
+| [Validação local](docs/architecture/validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 
 ~~~text
 src/Lancamentos.Api/    Dominio, Aplicacao, Infraestrutura, Api

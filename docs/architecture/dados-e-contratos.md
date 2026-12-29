@@ -1,6 +1,6 @@
 # Dados e contratos
 
-Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A consolidação definitiva depende da revisão da implementação. Parte da [arquitetura](arquitetura.md).
+Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. A consolidação definitiva depende da homologação formal pelo responsável. Parte da [arquitetura](arquitetura.md).
 
 ## 1. Modelo de dados
 

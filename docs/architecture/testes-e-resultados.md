@@ -6,6 +6,8 @@ As seções 1 a 5 trazem medições de 29/12/2026, na versão `ea1bd93`, em um c
 
 **Como ler:** estes números são evidência para a revisão. Valem para esta máquina e estas condições, e não são garantia de comportamento em produção.
 
+**Validação local:** o responsável pelo projeto repetiu os testes automatizados, o pico e a queda em outra máquina. Os resultados estão em um [registro separado](validacao-local.md) e não alteram os desta página.
+
 ## 1. Testes automatizados
 
 140 testes, todos aprovados, com o comando `docker compose --profile teste run --rm --build testes`.
@@ -116,7 +118,7 @@ Um medidor que nunca acusa não é evidência. Cada um foi testado com um defeit
 ## 7. O que não foi verificado
 
 - **Atraso de cada movimento.** Foi medida uma amostra, com o alcance descrito na [seção 2](#alcance-da-amostra-de-atraso).
-- **Repetição estatística.** Os testes oficiais foram executados uma vez na versão final. Uma execução anterior, antes de dois pequenos ajustes nos serviços, deu resultados próximos.
+- **Repetição estatística.** Os testes oficiais foram executados uma vez na versão final. Uma execução anterior, antes de dois pequenos ajustes nos serviços, deu resultados próximos. A [validação local](validacao-local.md) acrescenta uma execução em outra máquina, com máximos maiores.
 - **Volume grande.** A massa tem 120 dias por comerciante e poucos milhares de lançamentos. O efeito de 10 anos de histórico só foi medido no [experimento preliminar](evidencias/README.md), direto no banco.
 - **Várias instâncias de cada serviço** com balanceador. A disputa entre consolidadores foi testada com quatro no mesmo processo.
 - **Restauração real do banco de Lançamentos.** A percepção e a recusa foram testadas com uma origem simulada. O procedimento da [seção 6.4](arquitetura.md#64-restauração-do-banco-de-lançamentos) não foi ensaiado.

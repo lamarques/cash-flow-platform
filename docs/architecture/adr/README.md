@@ -1,6 +1,6 @@
 # Decisões arquiteturais
 
-O direcionamento de todos os ADRs foi homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A consolidação definitiva depende da revisão da implementação. A comparação detalhada está em [drivers e alternativas](../drivers-e-alternativas.md).
+O direcionamento de todos os ADRs foi homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. A consolidação definitiva depende da homologação formal pelo responsável. A comparação detalhada está em [drivers e alternativas](../drivers-e-alternativas.md).
 
 | ADR | Decisão | Origem |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # ADR-0003: sequência controlada na transação
 
-Status: Aceito quanto ao direcionamento (DA-03), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da revisão da implementação.
+Status: Aceito quanto ao direcionamento (DA-03), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
 
 ## Contexto
 

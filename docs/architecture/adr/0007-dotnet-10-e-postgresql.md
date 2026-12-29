@@ -1,6 +1,6 @@
 # ADR-0007: .NET 10 e PostgreSQL
 
-Status: Aceito quanto ao direcionamento (DA-07), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da revisão da implementação.
+Status: Aceito quanto ao direcionamento (DA-07), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
 
 ## Contexto
 

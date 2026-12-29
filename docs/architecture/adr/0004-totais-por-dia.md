@@ -1,6 +1,6 @@
 # ADR-0004: guardar totais por dia e somar o acumulado na leitura
 
-Status: Aceito quanto ao direcionamento (DA-04), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da revisão da implementação.
+Status: Aceito quanto ao direcionamento (DA-04), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
 
 ## Contexto
 

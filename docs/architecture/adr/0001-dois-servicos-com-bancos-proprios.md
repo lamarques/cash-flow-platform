@@ -1,6 +1,6 @@
 # ADR-0001: dois serviços, cada um com seu banco
 
-Status: Aceito quanto ao direcionamento (DA-01, DA-02), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da revisão da implementação.
+Status: Aceito quanto ao direcionamento (DA-01, DA-02), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
 
 ## Contexto
 

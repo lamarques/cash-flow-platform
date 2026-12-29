@@ -1,6 +1,6 @@
 # ADR-0008: OAuth 2.0 e JWT, com Keycloak no ambiente local
 
-Status: Aceito quanto ao direcionamento (DA-08), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da revisão da implementação.
+Status: Aceito quanto ao direcionamento (DA-08), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
 
 ## Contexto
 

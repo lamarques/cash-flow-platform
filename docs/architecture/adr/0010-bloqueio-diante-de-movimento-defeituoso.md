@@ -1,6 +1,6 @@
 # ADR-0010: bloquear diante de movimento defeituoso
 
-Status: Aceito quanto ao direcionamento (RAR-02), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da revisão da implementação.
+Status: Aceito quanto ao direcionamento (RAR-02), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
 
 ## Contexto
 

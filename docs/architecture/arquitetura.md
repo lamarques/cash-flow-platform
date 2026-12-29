@@ -1,6 +1,6 @@
 # Arquitetura da Cash Flow Platform
 
-Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A consolidação definitiva depende da revisão da implementação.
+Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. A consolidação definitiva depende da homologação formal pelo responsável.
 Data: 29/12/2026. Fonte de produto: [baseline 1.0](../product/README.md), commit `b9056ad`.
 
 | Documento | Conteúdo |
@@ -11,6 +11,7 @@ Data: 29/12/2026. Fonte de produto: [baseline 1.0](../product/README.md), commit
 | [Dados e contratos](dados-e-contratos.md) | Modelo de dados, APIs e contrato de integração |
 | [Rastreabilidade](rastreabilidade.md) | Produto, arquitetura, critérios e testes |
 | [Testes e resultados](testes-e-resultados.md) | O que foi medido na solução, como e com que limites |
+| [Validação local](validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 | [Evidências preliminares](evidencias/README.md) | Experimentos anteriores à implementação |
 
 ## 1. A solução em poucas linhas
