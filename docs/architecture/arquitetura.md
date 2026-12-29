@@ -12,6 +12,7 @@ Data: 29/12/2026. Fonte de produto: [baseline 1.0](../product/README.md), commit
 | [Rastreabilidade](rastreabilidade.md) | Produto, arquitetura, critérios e testes |
 | [Testes e resultados](testes-e-resultados.md) | O que foi medido na solução, como e com que limites |
 | [Homologação no navegador](homologacao-no-navegador.md) | Roteiro funcional com Swagger UI |
+| [Validação manual](validacao-manual.md) | Resultados e evidências pessoais da homologação em andamento |
 | [Validação local](validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 | [Evidências preliminares](evidencias/README.md) | Experimentos anteriores à implementação |
 

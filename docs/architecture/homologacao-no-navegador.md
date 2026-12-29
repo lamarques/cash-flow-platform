@@ -4,6 +4,8 @@ Roteiro para conferir as regras de negócio nas APIs reais, com Swagger UI. Leva
 
 Este roteiro apoia a homologação, que é um ato do responsável pelo projeto. Executá-lo não a substitui.
 
+A execução pessoal do responsável está documentada no [registro de validação manual](validacao-manual.md).
+
 **HOJE** é a data atual em São Paulo, no formato `AAAA-MM-DD`. O roteiro não funciona como escrito em 01/12/2026, que ele usa como data passada.
 
 ## 1. Preparar
