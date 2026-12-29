@@ -107,12 +107,15 @@ services:
   carga:
     profiles: [teste]
     image: grafana/k6:2.4.0
-    command: run --quiet /carga/pico.js
-    environment: [TAXA, SEGUNDOS, REGISTROS, VUS]
+    entrypoint: ["sh", "/carga/executar.sh"]
+    command: pico.js
+    user: "0" # o volume das confirmações pertence ao root
+    environment: [TAXA, SEGUNDOS, REGISTROS, VUS, VUS_DE_REGISTRO]
     volumes:
       - ./infra/carga:/carga:ro
+      - confirmacoes:/confirmacoes
 
-  # Refaz os totais a partir do razão e compara com o Consolidado.
+  # Procura no razão cada operação confirmada pela carga, refaz os totais e compara com o Consolidado.
   conferencia:
     profiles: [teste]
     image: postgres:18-alpine
@@ -122,7 +125,9 @@ services:
       SENHA_CONSOLIDADO: dono-local
     volumes:
       - ./infra/conferencia:/conferencia:ro
+      - confirmacoes:/confirmacoes:ro
 
 volumes:
   lancamentos-dados:
   consolidado-dados:
+  confirmacoes:
