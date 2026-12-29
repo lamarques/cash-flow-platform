@@ -1,6 +1,6 @@
 # Testes e resultados
 
-Carga e queda medidas em 29/12/2026, no código do commit `c291b63`. Depois dele, só mudou o formato da resposta a pedidos ilegíveis. As metas estão em [QST-011](drivers-e-alternativas.md#61-qst-011-metas-e-medição).
+Carga e queda medidas em 29/12/2026, no código do commit `c291b63`. Depois dele mudaram só o formato da resposta a pedidos ilegíveis e o teto da espera entre tentativas após falha, de 30 para 5 segundos. O ensaio curto de queda foi repetido no código final. As metas estão em [QST-011](drivers-e-alternativas.md#61-qst-011-metas-e-medição).
 
 **Ambiente:** uma máquina virtual com 4 núcleos (Xeon 2,1 GHz), 15 GB de memória, Linux e Docker 29.10. Serviços, bancos, Keycloak e gerador de carga dividiram a mesma máquina.
 

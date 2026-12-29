@@ -86,11 +86,11 @@ curl -i http://localhost:5001/v1/lancamentos -H "Authorization: Bearer $A" \
   -d '{"tipo":"DEBITO","valor":30.00}'
 ~~~
 
-**3. Consultar o saldo do dia.** O total mostra 150,00 de créditos, 30,00 de débitos e resultado de 120,00.
+**3. Consultar o saldo do dia.** O total mostra 150,00 de créditos, 30,00 de débitos e resultado de 120,00. Logo depois de subir o ambiente, a primeira sincronização leva alguns segundos, e até lá a resposta é 503.
 
 ~~~sh
 HOJE=$(TZ=America/Sao_Paulo date +%F)
-sleep 2
+sleep 5
 curl -s http://localhost:5002/v1/consolidados/$HOJE -H "Authorization: Bearer $A"
 ~~~
 

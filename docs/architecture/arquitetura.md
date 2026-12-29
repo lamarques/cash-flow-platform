@@ -271,7 +271,7 @@ Impedir a emissão e a renovação de credenciais cabe à integração externa e
 | Movimento defeituoso | Normal | Último saldo correto, envelhecendo | Seção 6.3 |
 | Banco de Lançamentos restaurado para um ponto anterior | Volta com dados faltando | Para no último saldo, que pode ser a única evidência da perda | Seção 6.4. **Não é automática** |
 
-Falha passageira na busca (rede, tempo esgotado, erro 5xx) é repetida com espera crescente, até 30 segundos. Transações têm tempo máximo no banco, para que uma conexão travada não retenha a sequência.
+Falha passageira na busca (rede, tempo esgotado, erro 5xx) é repetida com espera crescente, até 5 segundos. O teto é baixo porque também limita a demora para voltar. Transações têm tempo máximo no banco, para que uma conexão travada não retenha a sequência.
 
 ### 6.2 Três informações que não se confundem
 
@@ -385,7 +385,7 @@ flowchart LR
 
 - `docker compose up` sobe cinco contêineres. O único requisito é o Docker.
 - As tabelas e o usuário restrito são criados por arquivos SQL na primeira subida de cada banco. Não há ferramenta de migração nesta entrega.
-- O Keycloak importa dois comerciantes de exemplo, a credencial do Consolidado e a de operação. Ele é o maior peso do ambiente, com 620 a 830 MB de memória medidos.
+- O Keycloak importa dois comerciantes de exemplo, a credencial do Consolidado e a de operação. Ele é o maior peso do ambiente, com 620 a 960 MB de memória medidos.
 - Só as três portas acima ficam expostas. Os bancos ficam na rede interna.
 - Para desligar o Consolidado inteiro: `docker compose kill consolidado-api consolidado-db`. O roteiro `infra/ensaios/queda.sh` faz isso e mede a volta.
 - O emissor é visto por fora como `localhost` e por dentro pelo nome do contêiner. A configuração do Keycloak mantém um emissor único.

@@ -6,7 +6,8 @@ namespace Consolidado.Api.Infraestrutura;
 public sealed class ConsolidacaoContinua(Consolidador consolidador, ILogger<ConsolidacaoContinua> log) : BackgroundService
 {
     private static readonly TimeSpan Intervalo = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan EsperaMaxima = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan EsperaMaximaAposFalha = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan EsperaBloqueada = TimeSpan.FromSeconds(30);
 
     protected override async Task ExecuteAsync(CancellationToken parada)
     {
@@ -19,7 +20,7 @@ public sealed class ConsolidacaoContinua(Consolidador consolidador, ILogger<Cons
                 espera = await consolidador.ExecutarCiclo(parada) switch
                 {
                     ResultadoDoCiclo.HaMais or ResultadoDoCiclo.PosicaoMudou => TimeSpan.Zero,
-                    ResultadoDoCiclo.Bloqueada => EsperaMaxima,
+                    ResultadoDoCiclo.Bloqueada => EsperaBloqueada,
                     _ => Intervalo,
                 };
                 falhasSeguidas = 0;
@@ -38,7 +39,7 @@ public sealed class ConsolidacaoContinua(Consolidador consolidador, ILogger<Cons
         }
     }
 
-    /// <summary>1, 2, 4, 8, 16 e 30 segundos.</summary>
-    internal static TimeSpan EsperaAposFalha(int falhasSeguidas) =>
-        TimeSpan.FromSeconds(Math.Min(EsperaMaxima.TotalSeconds, Math.Pow(2, Math.Min(falhasSeguidas, 10) - 1)));
+    /// <summary>1, 2, 4 e 5 segundos. O teto é baixo porque ele também limita a demora para voltar depois da falha.</summary>
+    private static TimeSpan EsperaAposFalha(int falhasSeguidas) => TimeSpan.FromSeconds(
+        Math.Min(EsperaMaximaAposFalha.TotalSeconds, Math.Pow(2, Math.Min(falhasSeguidas, 10) - 1)));
 }
