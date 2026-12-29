@@ -120,6 +120,20 @@ sleep 2
 curl -s http://localhost:5002/v1/consolidados/$HOJE -H "Authorization: Bearer $A"
 ~~~
 
+### No navegador, com Swagger UI
+
+O ambiente de demonstração acrescenta uma página para usar cada API. Ele tem volumes próprios, e os dados do ambiente comum são preservados.
+
+~~~sh
+docker compose stop
+docker compose -f docker-compose.yml -f docker-compose.demonstracao.yml up -d --build --wait
+~~~
+
+- http://localhost:5001/swagger: registrar, estornar e consultar lançamentos
+- http://localhost:5002/swagger: consultar o saldo do dia
+
+Obtenha o token como no passo 1, clique em **Authorize** e cole-o. O [roteiro de homologação](docs/architecture/homologacao-no-navegador.md) traz os comandos para Bash e PowerShell, a troca de comerciante e o resultado esperado de cada passo. No ambiente comum, o Swagger UI fica desligado.
+
 O formato completo dos pedidos, das respostas e dos erros está em [dados e contratos](docs/architecture/dados-e-contratos.md).
 
 ## Testes
@@ -128,13 +142,13 @@ O formato completo dos pedidos, das respostas e dos erros está em [dados e cont
 docker compose --profile teste run --rm --build testes
 ~~~
 
-São 140 testes automatizados, contra PostgreSQL real. Com o SDK do .NET 10 e o Docker, `dotnet test` faz o mesmo.
+São 147 testes automatizados, contra PostgreSQL real. Com o SDK do .NET 10 e o Docker, `dotnet test` faz o mesmo.
 
 | Suíte | O que verifica |
 | --- | --- |
 | `Lancamentos.Testes` | Regras, idempotência, estorno, consulta e concorrência |
 | `Consolidado.Testes` | Relatório, páginas incompletas, falhas, disputa entre instâncias e reconstrução |
-| `Sistema.Testes` | Os dois serviços juntos: cenário de integridade, quedas, credenciais e isolamento |
+| `Sistema.Testes` | Os dois serviços juntos: cenário de integridade, quedas, credenciais, isolamento e Swagger UI |
 
 Testes de carga e de queda, com o ambiente no ar:
 
@@ -157,6 +171,8 @@ Resultado de 29/12/2026, em uma máquina virtual de 4 núcleos com todos os comp
 | Recuperação de 6.074 movimentos | 5,0 s | 60 s, do projeto |
 
 O responsável pelo projeto repetiu os testes automatizados, o pico e a queda na própria máquina, também sem perdas nem diferenças. Lá, o maior atraso foi de 2,5 s, a consulta mais lenta levou 1,6 s e a recuperação, 8,2 s. O registro está em [validação local](docs/architecture/validacao-local.md).
+
+As duas medições são anteriores ao Swagger UI. Na versão atual, os testes foram repetidos com ele desligado, com as mesmas metas atingidas: [seção 8 dos resultados](docs/architecture/testes-e-resultados.md#8-repetição-na-versão-com-swagger-ui).
 
 As condições e o que **não** foi verificado estão em [testes e resultados](docs/architecture/testes-e-resultados.md).
 
@@ -200,6 +216,7 @@ Evoluções previstas: consolidação isolada por comerciante, métricas e alert
 | [Drivers e alternativas](docs/architecture/drivers-e-alternativas.md) | A avaliação completa que levou às decisões e as metas |
 | [Dados e contratos](docs/architecture/dados-e-contratos.md) | Modelo de dados, APIs e contrato de integração |
 | [Rastreabilidade](docs/architecture/rastreabilidade.md) | Do requisito ao teste |
+| [Homologação no navegador](docs/architecture/homologacao-no-navegador.md) | Roteiro com Swagger UI e resultados esperados |
 | [Testes e resultados](docs/architecture/testes-e-resultados.md) | O que foi medido, em que condições e com que limites |
 | [Validação local](docs/architecture/validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 

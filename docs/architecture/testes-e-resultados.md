@@ -1,12 +1,14 @@
 # Testes e resultados
 
-As seções 1 a 5 trazem medições de 29/12/2026, na versão `ea1bd93`, em um clone limpo, com as imagens compiladas sem cache e os bancos vazios. Depois dela mudou só a documentação. As metas estão em [QST-011](drivers-e-alternativas.md#61-qst-011-metas-e-medição).
+As seções 1 a 5 trazem medições de 29/12/2026, na versão `ea1bd93`, em um clone limpo, com as imagens compiladas sem cache e os bancos vazios. As metas estão em [QST-011](drivers-e-alternativas.md#61-qst-011-metas-e-medição).
 
 **Ambiente:** uma máquina virtual com 4 núcleos (Xeon 2,1 GHz), 15 GB de memória, Linux e Docker 29.10. Serviços, bancos, Keycloak e gerador de carga dividiram a mesma máquina.
 
 **Como ler:** estes números são evidência para a revisão. Valem para esta máquina e estas condições, e não são garantia de comportamento em produção.
 
 **Validação local:** o responsável pelo projeto repetiu os testes automatizados, o pico e a queda em outra máquina. Os resultados estão em um [registro separado](validacao-local.md) e não alteram os desta página.
+
+**Versão atual:** as seções 1 a 6 são da versão anterior ao Swagger UI e foram preservadas. A repetição na versão atual está na [seção 8](#8-repetição-na-versão-com-swagger-ui).
 
 ## 1. Testes automatizados
 
@@ -125,3 +127,31 @@ Um medidor que nunca acusa não é evidência. Cada um foi testado com um defeit
 - **Falha do disco ou da máquina**, rede lenta e duração maior que alguns minutos.
 - **Disponibilidade mensal**, que só faz sentido em produção.
 - **Teste de invasão.** A segurança foi verificada pelos testes de credencial e isolamento.
+
+## 8. Repetição na versão com Swagger UI
+
+Depois das medições acima, os serviços ganharam a página de demonstração com [Swagger UI](homologacao-no-navegador.md), desligada por padrão. Como o código mudou, os testes foram repetidos no mesmo dia, em uma máquina virtual semelhante (4 núcleos Xeon 2,3 GHz, 15 GB), com o ambiente comum e o recurso desligado.
+
+**Candidata avaliada:** commit `f9b9f8e`. Os ensaios foram executados pouco antes do commit, sobre os mesmos arquivos. O Git confirma: `git rev-parse f9b9f8e:src f9b9f8e:infra f9b9f8e:tests` devolve os identificadores anotados na execução, que começam por `f9af15a1`, `3fd0fcf7` e `90db84f4`. Depois dela mudou só a documentação.
+
+**A carga foi medida com o Swagger UI desligado**, que é a configuração padrão. Não há medição de carga com ele ligado.
+
+| Medida | Resultado | Meta |
+| --- | --- | --- |
+| Testes automatizados | **147 aprovados**: os 140 anteriores e 7 sobre o Swagger UI | Todos |
+| Consultas no pico | 15.001 oferecidas, **0 perdidas**, p95 2,1 ms, maior 9,8 ms | Perda até 5% (Verity), p95 até 300 ms (projeto) |
+| Saldos incorretos | **0** | 0 |
+| Registros no pico | 3.000 oferecidos, **todos confirmados**, p95 3,5 ms, maior 44,9 ms | Todos, p95 até 500 ms (projeto) |
+| Atraso de consolidação | 287 medidas, todas concluídas: mediana 575 ms, p95 1.003 ms, **maior 1.055 ms** | Até 5.000 ms (projeto) |
+| Consolidado morto por 10 minutos | 6.601 operações oferecidas, **todas certas** | Nenhuma falha |
+| Recuperação | 6.073 movimentos em **4,5 segundos** | Até 60 segundos (projeto) |
+| Pico a 100/s por 1 minuto | 6.000 oferecidas, **0 perdidas**, maior atraso 1.032 ms | As mesmas |
+| Conferência, ao fim de tudo | 10.547 lançamentos confirmados: **0 ausentes, 0 diferentes**, 0 lacunas, 152 dias sem diferença | 0 |
+
+Saídas completas: [pico-50.txt](resultados/com-swagger/pico-50.txt), [medidas-50.csv](resultados/com-swagger/medidas-50.csv), [queda.txt](resultados/com-swagger/queda.txt) e [pico-100.txt](resultados/com-swagger/pico-100.txt).
+
+O [alcance da amostra](#alcance-da-amostra-de-atraso) e as [limitações](#7-o-que-não-foi-verificado) valem também aqui. A [validação local](validacao-local.md) do responsável foi feita na versão anterior ao Swagger UI.
+
+### Verificação no navegador
+
+O [roteiro](homologacao-no-navegador.md) também foi executado de forma automatizada, em um Chrome real, com cliques e preenchimento nas duas páginas e contra as APIs reais: 27 verificações, nenhuma falha. A página não acessou nenhum endereço externo. Os comandos de PowerShell foram testados em Linux, e não no Windows. Isso não é a homologação funcional, que cabe ao responsável.

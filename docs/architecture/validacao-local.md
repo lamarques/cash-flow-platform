@@ -6,6 +6,8 @@ Rogério Lamarques, responsável pelo projeto, repetiu a inicialização, os tes
 
 **Origem dos números.** Os valores da coluna "Validação local" foram informados pelo responsável a partir da execução dele. A coluna "Medição anterior" repete, para comparação, os de [testes e resultados](testes-e-resultados.md), obtidos em outro ambiente durante a implementação. Um conjunto não substitui o outro.
 
+**Versão posterior:** o Swagger UI foi acrescentado depois desta validação, no commit `f9b9f8e`. Ela não cobre essa versão, cujas medições estão em [testes e resultados](testes-e-resultados.md#8-repetição-na-versão-com-swagger-ui).
+
 ## 1. Ambiente e testes automatizados
 
 | Verificação | Validação local |

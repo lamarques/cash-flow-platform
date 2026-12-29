@@ -11,6 +11,7 @@ Data: 29/12/2026. Fonte de produto: [baseline 1.0](../product/README.md), commit
 | [Dados e contratos](dados-e-contratos.md) | Modelo de dados, APIs e contrato de integração |
 | [Rastreabilidade](rastreabilidade.md) | Produto, arquitetura, critérios e testes |
 | [Testes e resultados](testes-e-resultados.md) | O que foi medido na solução, como e com que limites |
+| [Homologação no navegador](homologacao-no-navegador.md) | Roteiro funcional com Swagger UI |
 | [Validação local](validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 | [Evidências preliminares](evidencias/README.md) | Experimentos anteriores à implementação |
 
@@ -388,7 +389,8 @@ flowchart LR
 - `docker compose up` sobe cinco contêineres. O único requisito é o Docker.
 - As tabelas e o usuário restrito são criados por arquivos SQL na primeira subida de cada banco. Não há ferramenta de migração nesta entrega.
 - O Keycloak importa dois comerciantes de exemplo, a credencial do Consolidado e a de operação. Ele é o maior peso do ambiente, com 620 a 960 MB de memória medidos.
-- Só as três portas acima ficam expostas. Os bancos ficam na rede interna.
+- `docker-compose.demonstracao.yml` acrescenta Swagger UI em `/swagger` de cada serviço, em um projeto com volumes próprios. O recurso exige a configuração `Demonstracao:Swagger`, desligada por padrão. Ele descreve só as APIs do comerciante, não dispensa credencial em nenhuma delas e não deve ser ligado em produção.
+- Só as três portas acima ficam expostas, e apenas para a própria máquina. Os bancos ficam na rede interna.
 - Para desligar o Consolidado inteiro: `docker compose kill consolidado-api consolidado-db`. O roteiro `infra/ensaios/queda.sh` faz isso e mede a volta.
 - O emissor é visto por fora como `localhost` e por dentro pelo nome do contêiner. A configuração do Keycloak mantém um emissor único.
 
