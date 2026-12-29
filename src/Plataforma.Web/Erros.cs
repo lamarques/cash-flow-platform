@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
@@ -18,6 +19,8 @@ public static class Erros
 {
     public static IServiceCollection AddErros(this IServiceCollection servicos) =>
         servicos
+            // Sem isto, fora de desenvolvimento, um pedido ilegível receberia 400 sem o código do erro.
+            .Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true)
             .AddProblemDetails()  // inclui traceId, o identificador de correlação dos registros técnicos
             .AddExceptionHandler<TratadorDeFalhas>();
 
