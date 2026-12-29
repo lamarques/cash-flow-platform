@@ -1,0 +1,15 @@
+# Demonstração local pelo navegador: o mesmo ambiente, com Swagger UI e com volumes próprios.
+#
+#   docker compose stop                                   libera as portas e preserva os dados do ambiente comum
+#   docker compose -f docker-compose.yml -f docker-compose.demonstracao.yml up -d --build --wait
+#
+# O nome do projeto separa contêineres e volumes: nada aqui alcança os dados do projeto "cash-flow".
+name: cash-flow-demonstracao
+
+services:
+  lancamentos-api:
+    environment:
+      Demonstracao__Swagger: "true"
+  consolidado-api:
+    environment:
+      Demonstracao__Swagger: "true"

@@ -40,6 +40,7 @@ public static class BaseDoServico
     public static WebApplication UseBaseDoServico(this WebApplication app)
     {
         app.UseErros();
+        app.UseSwaggerDeDemonstracao();
         app.UseAuthentication();
         app.UseAuthorization();
 
