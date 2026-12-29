@@ -1,0 +1,10 @@
+== Matando consolidado-api e consolidado-db na posição 7326
+== Lançamentos em uso, com o Consolidado parado
+Lançamentos a 10/s por 600 s: 6601 operações certas, 0 com falha, p95 4.4 ms
+== Religando, com 10 registros por segundo chegando
+Recuperado em 4981 ms após o comando de volta. 6076 movimentos consolidados.
+Lançamentos a 10/s por 30 s: 330 operações certas, 0 com falha, p95 4.7 ms
+== Conferência independente
+Razão: 13627 registros, dos quais 1098 estornos. Lacunas na sequência: 0.
+Comparação de créditos, débitos, resultado e saldo acumulado em 151 dias com movimento.
+OK: nenhuma diferença.
