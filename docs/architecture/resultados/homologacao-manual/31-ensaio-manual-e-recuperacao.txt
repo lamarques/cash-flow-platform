@@ -1,0 +1,115 @@
+EVIDÊNCIAS MANUAIS — diagnóstico de identidade e ensaio de interrupção
+Executor: Rogério Lamarques — 30/12/2026
+Excertos selecionados de saídas e descrições de comandos fornecidos pelo executor.
+Tokens, comandos que exibem tokens, prompts de terminal e caminhos privados omitidos.
+Horários dos cabeçalhos e timestamps das APIs são UTC. Este arquivo não é um log integral.
+
+1. Diagnóstico do incidente de identidade (aprox. 17:11–17:30 UTC)
+
+POST /v1/lancamentos/01a2c372-feba-7cfb-9824-e0de92763b53/estorno
+Idempotency-Key: b-1; credencial de demonstração B
+HTTP 401 Unauthorized
+WWW-Authenticate: Bearer error="invalid_token", error_description="The signature key was not found"
+
+O restart das duas APIs não resolveu. A consulta direta via curl com token B também falhou:
+GET /v1/lancamentos?inicio=2026-12-01&fim=2026-12-30
+HTTP/1.1 401 Unauthorized
+Date: Wed, 30 Dec 2026 17:22:13 GMT
+WWW-Authenticate: Bearer error="invalid_token", error_description="The signature key was not found"
+
+Diagnóstico com a API de chaves públicas do Keycloak acessível pelo host:
+Chave encontrada: True
+(O identificador da chave do JWT constava do JWKS consultado no host.)
+
+Consulta de metadados pelo contêiner cash-flow-demonstracao-lancamentos-api-1:
+bash: line 2: identidade: Name or service not known
+bash: line 2: /dev/tcp/identidade/8080: Invalid argument
+
+docker ps -a (excerto):
+NAMES                                      STATUS                      PORTS
+cash-flow-demonstracao-identidade-1        Up 17 minutes (healthy)     8080/tcp
+cash-flow-demonstracao-consolidado-api-1   Up 10 minutes (healthy)     127.0.0.1:5002->8080/tcp
+cash-flow-demonstracao-lancamentos-api-1   Up 10 minutes (healthy)     127.0.0.1:5001->8080/tcp
+cash-flow-identidade-1                     Up 4 hours (healthy)        127.0.0.1:8080->8080/tcp
+
+docker compose -p cash-flow stop identidade
+Container cash-flow-identidade-1 Stopped
+
+docker compose -p cash-flow-demonstracao -f docker-compose.yml -f docker-compose.demonstracao.yml up -d --wait identidade
+Container cash-flow-demonstracao-identidade-1 Healthy
+
+docker compose -p cash-flow-demonstracao -f docker-compose.yml -f docker-compose.demonstracao.yml restart lancamentos-api consolidado-api
+
+docker port cash-flow-demonstracao-identidade-1 8080/tcp
+127.0.0.1:8080
+docker exec cash-flow-demonstracao-lancamentos-api-1 getent hosts identidade
+172.28.0.6      identidade
+
+Nova chamada direta com token B gerado após a recuperação:
+GET /v1/lancamentos?inicio=2026-12-01&fim=2026-12-30
+HTTP/1.1 200 OK
+Date: Wed, 30 Dec 2026 17:30:52 GMT
+{"itens":[],"proximoCursor":null}
+
+Nas capturas posteriores: POST de estorno do id de A como B = 404; GET do id de A como B = 404; lista de B vazia; saldo de B zerado. Nenhuma validação de segurança foi desabilitada.
+
+2. Interrupção de Consolidado (passo 21)
+
+docker compose -p cash-flow-demonstracao kill consolidado-api consolidado-db
+[+] kill 2/2
+Container cash-flow-demonstracao-consolidado-db-1  Killed  0.3s
+Container cash-flow-demonstracao-consolidado-api-1 Killed  0.4s
+
+Ao trocar para A, um GET de Lançamentos em Swagger retornou 401 com "The signature is invalid".
+Revalidação direta com novo token:
+GET /v1/lancamentos?inicio=2026-12-01&fim=2026-12-30
+HTTP/1.1 200 OK
+Date: Wed, 30 Dec 2026 17:40:59 GMT
+{"itens":[
+{"id":"01a2c38a-10b0-7340-9dfc-04d3f6475ac0","tipo":"CREDITO","valor":100.00,"dataEfetiva":"2026-12-01","descricao":"Retroativo teste","registradoEm":"2026-12-29T20:42:15.096471Z","situacao":"ATIVO","estornoDe":null,"estornadoPor":null},
+{"id":"01a2c372-feba-7cfb-9824-e0de92763b53","tipo":"CREDITO","valor":150.00,"dataEfetiva":"2026-12-29","descricao":"Venda no balcão","registradoEm":"2026-12-29T20:17:03.180656Z","situacao":"ESTORNADO","estornoDe":null,"estornadoPor":"01a2c38d-5457-7659-af3b-ea9acedd5b40"},
+{"id":"01a2c376-4fb8-7a4a-8fd1-5e9d9eff9dd3","tipo":"DEBITO","valor":30.00,"dataEfetiva":"2026-12-29","descricao":"Retirada no caixa","registradoEm":"2026-12-29T20:20:40.508087Z","situacao":"ATIVO","estornoDe":null,"estornadoPor":null},
+{"id":"01a2c38d-5457-7659-af3b-ea9acedd5b40","tipo":"DEBITO","valor":150.00,"dataEfetiva":"2026-12-29","descricao":null,"registradoEm":"2026-12-29T20:45:49.021449Z","situacao":"LANCAMENTO_DE_ESTORNO","estornoDe":"01a2c372-feba-7cfb-9824-e0de92763b53","estornadoPor":null}
+],"proximoCursor":null}
+(Apenas quebras de linha foram introduzidas para legibilidade. O original permaneceu estornado após o reenvio da resposta original.)
+
+3. Registro durante a interrupção (passo 22)
+
+POST http://localhost:5001/v1/lancamentos
+Idempotency-Key: venda-2
+Content-Type: application/json
+{"tipo":"CREDITO","valor":80.00,"descricao":"Venda durante indisponibilidade do Consolidado"}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Wed, 30 Dec 2026 17:43:09 GMT
+Server: Kestrel
+Location: /v1/lancamentos/01a2c80c-7775-7042-b436-87d749f6cb85
+Transfer-Encoding: chunked
+
+Excerto do corpo (o final apareceu truncado na transcrição original):
+{"id":"01a2c80c-7775-7042-b436-87d749f6cb85","tipo":"CREDITO","valor":80.00,"dataEfetiva":"2026-12-30","descricao":"Venda durante indisponibilidade do Consolidado","registradoEm":"2026-12-30T17:43:09.951163Z"
+[final não transcrito]
+
+4. Confirmação da indisponibilidade (passo 23)
+
+GET http://localhost:5002/v1/consolidados/2026-12-30
+curl: (7) Failed to connect to localhost port 5002 after 0 ms: Could not connect to server
+
+5. Recuperação (passo 24)
+
+docker compose -p cash-flow-demonstracao start --wait consolidado-db consolidado-api
+[+] start 2/2
+Container cash-flow-demonstracao-consolidado-db-1  Healthy  4.4s
+Container cash-flow-demonstracao-consolidado-api-1 Healthy  5.7s
+
+GET http://localhost:5002/v1/consolidados/2026-12-30
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Wed, 30 Dec 2026 17:44:11 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"data":"2026-12-30","saldoAnterior":70.00,"totalCreditos":80.00,"totalDebitos":0.00,"resultadoDoDia":80.00,"saldoAcumulado":150.00,"ultimaSincronizacao":"2026-12-30T17:44:15.461019Z","aviso":"Movimentos confirmados podem ainda não constar deste saldo."}
+
+A saída comprova o estado recuperado da massa manual. Não houve medição exata do intervalo entre a religação e a consolidação do lançamento neste ensaio.

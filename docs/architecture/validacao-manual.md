@@ -1,12 +1,12 @@
 # Registro de homologação funcional manual
 
-**Situação:** em andamento — lote 1, acesso sem credencial.  
+**Situação:** roteiro funcional executado em 29–30/12/2026; parecer favorável aos cenários evidenciados, com lacunas de comprovação explicitadas; homologação formal pendente.  
 **Executor:** Rogério Lamarques, responsável pelo projeto.  
-**Data:** 29/12/2026.  
+**Data:** 29 e 30/12/2026.  
 **Candidata de referência:** `9572915` (código em `f9b9f8e`); o log de inicialização não inclui a saída de `git rev-parse HEAD`, portanto o hash local deverá ser confirmado.  
 **Ambiente:** Linux, Docker Compose, projeto separado `cash-flow-demonstracao`, Swagger UI em navegador.
 
-Este é o registro dos testes executados pessoalmente pelo responsável, a partir das saídas do terminal e das capturas fornecidas por ele. Não substitui o [roteiro funcional](homologacao-no-navegador.md), os [testes automatizados e de carga](testes-e-resultados.md) nem o [registro de validação local da versão anterior](validacao-local.md). Os cenários não executados são identificados como pendentes; as evidências não constituem aprovação formal da solução.
+Este é o registro dos testes executados pessoalmente pelo responsável, a partir das saídas do terminal e das capturas fornecidas por ele. Não substitui o [roteiro funcional](homologacao-no-navegador.md), os [testes automatizados e de carga](testes-e-resultados.md) nem o [registro de validação local da versão anterior](validacao-local.md). Os cenários sem comprovação direta ou parcial são identificados separadamente; as evidências não constituem aprovação formal da solução.
 
 ## 1. Preparação do ambiente
 
@@ -31,25 +31,57 @@ Referência: seção de acesso do [roteiro funcional](homologacao-no-navegador.m
 | MAN-007 | POST /v1/lancamentos/{id}/estorno sem token, com chave de operação | HTTP 401 | 401 Unauthorized | Aprovado | [Captura](resultados/homologacao-manual/06-post-estorno-sem-token.webp) |
 | MAN-008 | GET /v1/consolidados/{data} sem token, para 29/12/2026 | HTTP 401 | 401 Unauthorized | Aprovado | [Captura](resultados/homologacao-manual/07-get-consolidado-sem-token.webp) |
 
-As cinco requisições foram executadas pelo Swagger contra os endereços locais das APIs. As capturas mostram o comando curl sem cabeçalho Authorization, a **resposta do servidor** (não apenas o exemplo OpenAPI), corpo com status 401, Content-Type application/problem+json e cabeçalho WWW-Authenticate: Bearer. São cinco rejeições observadas de acesso sem credencial. O lote não prova, por si só, isolamento entre comerciantes autenticados, comportamento de token inválido/expirado ou ausência de gravação no banco: o estado inicial será conferido com token válido no próximo lote.
+As cinco requisições foram executadas pelo Swagger contra os endereços locais das APIs. As capturas mostram o comando curl sem cabeçalho Authorization, a **resposta do servidor** (não apenas o exemplo OpenAPI), corpo com status 401, Content-Type application/problem+json e cabeçalho WWW-Authenticate: Bearer. São cinco rejeições observadas de acesso sem credencial. O lote não prova, por si só, isolamento entre comerciantes autenticados, comportamento de token inválido/expirado ou ausência de gravação no banco: a massa válida e os saldos observados nos lotes seguintes são compatíveis com o saldo anterior zero, sem comprovação direta do histórico vazio antes da primeira escrita.
 
-## 3. Próximos lotes — pendentes de execução manual
+## 3. Lote 2 — Regras de negócio e consistência (29/12/2026)
 
-| ID | Cenário | Situação |
-| --- | --- | --- |
-| MAN-009 | Autenticar comerciante A, consultar histórico vazio e saldo inicial zero | Pendente |
-| MAN-010 | Registrar crédito de 150,00, débito de 30,00, consultar histórico e resultado de 120,00 | Pendente |
-| MAN-011 | Reenvio idempotente e conflito de mesma chave com outro valor | Pendente |
-| MAN-012 | Recusar mais de duas casas decimais e data futura | Pendente |
-| MAN-013 | Crédito retroativo de 100,00 e avaliação dos saldos por data | Pendente |
-| MAN-014 | Estorno integral, histórico, totais, rejeição de segundo estorno e estorno de estorno | Pendente |
-| MAN-015 | Autenticar comerciante B e verificar isolamento de acesso e de saldo | Pendente |
-| MAN-016 | Indisponibilidade do Consolidado, registro em Lançamentos e recuperação; última sincronização | Pendente |
+A massa foi registrada pelo comerciante A. Foram utilizadas chaves de idempotência distintas das sugestões do roteiro para crédito e débito; a chave real do crédito é `f5cd9dc9-dc9b-424e-a506-acb7ea648efc`. O estorno mantém a data efetiva original e o histórico, sem reativar o lançamento.
 
-Os identificadores serão mantidos ao acrescentar os resultados dos próximos testes. Os valores da massa seguem o roteiro publicado, não representam dados de produção.
+| ID | Passos do roteiro | Observado | Resultado | Evidência |
+| --- | --- | --- | --- | --- |
+| MAN-009 | 2 | A autenticado: consulta HTTP 200 após o primeiro registro. Saldo anterior 0 na primeira consolidação, antes do retroativo; não há captura da lista vazia nem do consolidado integralmente zerado anterior à primeira escrita. | Parcial (autenticação aprovada; estado inicial sem evidência direta) | [Consulta](resultados/homologacao-manual/09-consulta-apos-credito.webp); [Consolidado](resultados/homologacao-manual/15-saldo-120.webp) |
+| MAN-010 | 3, 6, 9 | Crédito de 150,00 e débito de 30,00 confirmados (201); lista apresenta os registros; consolidado: 150 − 30 = 120,00. | Aprovado | [Crédito](resultados/homologacao-manual/08-credito-150.webp); [Débito](resultados/homologacao-manual/11-debito-30.webp); [Lista](resultados/homologacao-manual/14-consulta-apos-rejeicoes.webp); [Saldo](resultados/homologacao-manual/15-saldo-120.webp) |
+| MAN-011 | 4, 5, 17 | Mesma chave com valor 151: 409, CONFLITO_DE_OPERACAO. Após o estorno, reenvio do crédito original: 201 com mesmo id, registro original e situação ATIVO na resposta histórica. Consulta posterior em 30/12 ainda mostra o original ESTORNADO e apenas quatro registros anteriores ao ensaio de queda. Não há captura distinta do passo 4 nem do cabeçalho idempotency-replayed. | Parcial (conflito, reprodução da resposta histórica e não duplicação evidenciados; cabeçalho e reenvio pré-estorno sem evidência direta) | [Conflito](resultados/homologacao-manual/10-conflito-idempotencia.webp); [Reenvio](resultados/homologacao-manual/25-reenvio-apos-estorno.webp); [Consulta posterior](resultados/homologacao-manual/31-ensaio-manual-e-recuperacao.txt) |
+| MAN-012 | 7, 8 | Valor 10,005 rejeitado com 400, VALOR_COM_PRECISAO_EXCESSIVA; data 2099-01-01 rejeitada com 400, DATA_FUTURA. Consulta do dia mostrou somente os dois registros válidos. | Aprovado | [Precisão](resultados/homologacao-manual/12-precisao-excessiva.webp); [Data](resultados/homologacao-manual/13-data-futura.webp); [Lista](resultados/homologacao-manual/14-consulta-apos-rejeicoes.webp) |
+| MAN-013 | 10, 11 | Crédito retroativo de 100,00, data efetiva 01/12, confirmado 201; saldo de 01/12 = 100,00; em 29/12 saldo anterior = 100,00, resultado diário = 120,00 e acumulado = 220,00. | Aprovado | [Registro](resultados/homologacao-manual/16-credito-retroativo.webp); [01/12](resultados/homologacao-manual/17-saldo-dia-retroativo.webp); [29/12](resultados/homologacao-manual/18-saldo-220.webp) |
+| MAN-014 | 12–16 | Estorno integral de crédito de 150,00: 201, DEBITO, LANCAMENTO_DE_ESTORNO, mesma data e referência ao original. Segundo estorno: 409, LANCAMENTO_JA_ESTORNADO; estorno do estorno: 409, ESTORNO_NAO_PODE_SER_ESTORNADO. Histórico vincula ambas as operações; original ESTORNADO; débito de 30,00 ATIVO; totais efetivos em 29/12 excluem original e estorno, saldo acumulado = 70,00. | Aprovado | [Estorno](resultados/homologacao-manual/19-estorno-integral.webp); [Rejeição 1](resultados/homologacao-manual/20-segundo-estorno-rejeitado.webp); [Rejeição 2](resultados/homologacao-manual/21-estorno-de-estorno-rejeitado.webp); [Saldo](resultados/homologacao-manual/22-saldo-70.webp); [Histórico 1](resultados/homologacao-manual/23-historico-estorno-parte-1.webp); [Histórico 2](resultados/homologacao-manual/24-historico-estorno-parte-2.webp) |
 
-**Resultado parcial:** 8 verificações aprovadas (3 de preparação/interface e 5 de acesso sem credencial). Nenhum cenário pendente foi registrado como aprovado. Não foram realizados merge ou homologação funcional final neste lote.
+### Reconciliação dos saldos observados
 
-## 4. Cuidados com as evidências
+| Data / momento | Saldo anterior | Créditos efetivos | Débitos efetivos | Resultado diário | Saldo acumulado |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 29/12 antes do retroativo | 0,00 | 150,00 | 30,00 | 120,00 | 120,00 |
+| 01/12 após o retroativo | 0,00 | 100,00 | 0,00 | 100,00 | 100,00 |
+| 29/12 após o retroativo | 100,00 | 150,00 | 30,00 | 120,00 | 220,00 |
+| 29/12 após o estorno | 100,00 | 0,00 | 30,00 | -30,00 | 70,00 |
+| 30/12 após a recuperação | 70,00 | 80,00 | 0,00 | 80,00 | 150,00 |
 
-As sete capturas deste lote foram fornecidas pelo executor e preservadas sem edição. Não apresentam tokens Bearer ou credenciais reais. Em capturas dos próximos lotes, não publique o JWT, o cabeçalho Authorization ou o comando curl que o exibe. A saída de inicialização é uma transcrição selecionada do log fornecido, sem o caminho privado do clone nem o prompt de terminal.
+## 4. Lote 3 — Isolamento, diagnóstico e resiliência (30/12/2026)
+
+| ID | Passos do roteiro | Observado | Resultado | Evidência |
+| --- | --- | --- | --- | --- |
+| MAN-015 | 18–20 | B autenticado: consulta e tentativa de estorno do id de A retornaram 404, LANCAMENTO_NAO_ENCONTRADO; consulta de 01/12 a 30/12 via curl e consulta de 29/12 via Swagger retornaram 200 e lista vazia; saldo de 29/12 retornou 200 com valores financeiros zero. A voltou a consultar seus quatro registros, confirmando que estes não haviam sido apagados. | Aprovado após recuperação do ambiente de identidade | [Consulta alheia](resultados/homologacao-manual/28-consulta-alheia.webp); [Estorno alheio](resultados/homologacao-manual/27-estorno-alheio.webp); [Lista](resultados/homologacao-manual/29-lista-b-vazia.webp); [Saldo](resultados/homologacao-manual/30-saldo-b-zero.webp); [Terminal](resultados/homologacao-manual/31-ensaio-manual-e-recuperacao.txt) |
+| MAN-016 | 21–24 | Após kill do Consolidado e seu banco, registro de crédito de 80,00 em Lançamentos retornou 201; consulta ao Consolidado falhou por conexão recusada. Após start --wait, ambos contêineres saudáveis e consulta em 30/12 retornou 200, saldo anterior 70,00, créditos 80,00, débitos 0,00, resultado 80,00 e acumulado 150,00, com última sincronização e aviso. | Aprovado | [Terminal](resultados/homologacao-manual/31-ensaio-manual-e-recuperacao.txt) |
+
+O roteiro foi adaptado à virada de data: o crédito de 80,00 ocorreu em 30/12, portanto seu saldo anterior foi 70,00 e seu resultado diário 80,00. O acumulado final de 150,00 é o mesmo previsto no roteiro de um único dia. A recuperação foi observada em uma consulta bem-sucedida depois do start; os tempos de 4,4 s e 5,7 s são de saúde dos contêineres, não uma medição isolada do atraso de consolidação ou do RTO. Os ensaios automatizados de carga e resiliência permanecem a evidência das metas quantitativas.
+
+### Ocorrência operacional — identidade após retomada da máquina
+
+- **Sintoma:** 401, `invalid_token`, `The signature key was not found`, mesmo com token recém-emitido e após restart das APIs. O curl reproduziu a falha, descartando o Swagger como causa desse primeiro incidente.
+- **Diagnóstico:** a chave identificada pelo `kid` do token constava do JWKS acessível no host. Dentro do contêiner de Lançamentos, a resolução de `identidade` falhou. O inventário Docker mostrou o Keycloak do projeto comum com a porta 8080 publicada, enquanto o do projeto de demonstração aparecia sem publicação da porta. As APIs usadas pertenciam à demonstração.
+- **Recuperação:** parar apenas o Keycloak do projeto comum; executar `up -d --wait identidade` com os dois arquivos Compose da demonstração; reiniciar as duas APIs; gerar novas credenciais. Confirmou-se a porta publicada e o DNS interno; A e B voltaram a obter 200. O cenário de isolamento foi reexecutado com sucesso. Não se apagaram os volumes nem se desabilitou a autenticação.
+- **Limite:** não foi reproduzida de forma controlada a origem do estado observado após a retomada; não se atribui a falha exclusivamente a rotação ou cache de chaves. Recomenda-se evitar execução simultânea dos ambientes que compartilham portas, revisar política de retorno e diagnóstico do IdP e verificar a recuperação após reinício do host.
+- **Ocorrência distinta:** ao voltar para A, uma chamada Swagger retornou 401 `The signature is invalid`. Um token novamente gerado e usado diretamente pelo curl retornou 200; a consulta via Swagger também voltou a 200. A causa exata não foi comprovada; o problema é compatível com credencial copiada incorretamente, não com falha de regra de negócio.
+
+[Captura sanitizada do primeiro 401](resultados/homologacao-manual/26-falha-identidade.webp) · [Excertos do diagnóstico e recuperação](resultados/homologacao-manual/31-ensaio-manual-e-recuperacao.txt).
+
+## 5. Parecer e limites da comprovação
+
+- 14 dos 16 grupos MAN têm comprovação direta dos resultados registrados; MAN-009 e MAN-011 têm comprovação parcial nas condições indicadas. A aprovação pelos testes automatizados não substitui a evidência manual não capturada.
+- O bloqueio de acesso sem token, os créditos e débitos, a rejeição de conflitos e dados inválidos, a retroatividade, o estorno, a separação entre comerciantes e o registro durante a falha seguido de recuperação foram verificados pessoalmente no ambiente local.
+- O hash local ainda precisa ser confirmado; a versão de referência é a candidata com Swagger. As observações são de um ambiente, de uma execução manual e da massa descrita, não uma prova de segurança exaustiva nem de desempenho sob carga.
+- O parecer é favorável aos cenários evidenciados; a homologação formal e o merge continuam sujeitos à aprovação do responsável.
+
+## 6. Cuidados com as evidências
+
+As capturas 01–07 do primeiro lote foram preservadas sem edição. As capturas 08–30 são recortes das imagens originais fornecidas por Rogério, removendo integralmente a área do comando curl (que exibia parte do JWT) e mantendo a URL de requisição e a resposta observada. Os recortes não simulam respostas, nem alteram os resultados. As solicitações relevantes, dados de teste e chaves de operação constam no registro textual, sem credenciais. O arquivo 31 contém excertos/transcrições selecionadas do terminal informado pelo executor, com credenciais e caminhos privados omitidos; não é um log integral. Os originais que contêm tokens permanecem privados. As capturas e excertos não foram gerados por nova execução do ChatGPT.
