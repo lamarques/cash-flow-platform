@@ -1,0 +1,1062 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Serviço de Lançamentos",
+    "version": "v1",
+    "description": "Registro, estorno e consulta de créditos e débitos.\n\n**Como usar**\n\n1. Obtenha o token de um comerciante no terminal. Ele vale 15 minutos. O README e o roteiro de homologação trazem os comandos para PowerShell e Bash.\n2. Clique em **Authorize**, cole só o token, sem a palavra `Bearer`, e confirme.\n3. Abra uma operação, clique em **Try it out**, preencha e clique em **Execute**. O pedido vai para a API real e grava dados.\n\n**Para trocar de comerciante**, clique em **Authorize**, depois em **Logout**, e cole o outro token. O comerciante vem sempre do token, e nenhum pedido permite escolhê-lo. Ao recarregar a página, o token é esquecido. O comando `curl` mostrado em cada resposta contém o token: não o publique.\n\nO saldo do dia está no outro serviço: [Consolidado](http://localhost:5002/swagger)."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Este serviço, a API real"
+    }
+  ],
+  "security": [
+    {
+      "comerciante": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Lançamentos"
+    }
+  ],
+  "paths": {
+    "/v1/lancamentos": {
+      "post": {
+        "tags": [
+          "Lançamentos"
+        ],
+        "summary": "Registrar um crédito ou um débito",
+        "description": "Requer a permissão `lancamentos:escrever`. Campo desconhecido ou repetido é recusado.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Identifica a operação, com 1 a 100 caracteres. **Use um valor novo para cada operação**, por exemplo `venda-1`. Repetir a chave com o mesmo pedido devolve o resultado original, sem gravar de novo. Com pedido diferente, a resposta é 409.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeLancamento"
+              },
+              "examples": {
+                "credito": {
+                  "summary": "Crédito na data atual",
+                  "value": {
+                    "tipo": "CREDITO",
+                    "valor": 150.0,
+                    "descricao": "Venda no balcão"
+                  }
+                },
+                "debito": {
+                  "summary": "Débito na data atual",
+                  "value": {
+                    "tipo": "DEBITO",
+                    "valor": 30.0,
+                    "descricao": "Compra de material"
+                  }
+                },
+                "retroativo": {
+                  "summary": "Crédito em data passada",
+                  "value": {
+                    "tipo": "CREDITO",
+                    "valor": 100.0,
+                    "dataEfetiva": "2026-12-01",
+                    "descricao": "Venda esquecida"
+                  }
+                },
+                "tres_casas": {
+                  "summary": "Recusado: três casas decimais",
+                  "value": {
+                    "tipo": "CREDITO",
+                    "valor": 10.005
+                  }
+                },
+                "futuro": {
+                  "summary": "Recusado: data futura",
+                  "value": {
+                    "tipo": "CREDITO",
+                    "valor": 10.0,
+                    "dataEfetiva": "2099-01-01"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Confirmado. O reenvio com a mesma chave e o mesmo pedido recebe exatamente esta resposta.",
+            "headers": {
+              "Location": {
+                "description": "Endereço de consulta do lançamento.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "`true` só quando a resposta é a de uma operação já confirmada antes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoRegistrado"
+                },
+                "example": {
+                  "id": "0199a000-0000-7000-8000-000000000001",
+                  "tipo": "CREDITO",
+                  "valor": 150.0,
+                  "dataEfetiva": "2026-12-01",
+                  "descricao": "Venda no balcão",
+                  "registradoEm": "2026-12-01T13:00:00.120456Z",
+                  "situacao": "ATIVO",
+                  "estornoDe": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido recusado por uma regra. Nada foi registrado, e a chave continua livre.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "CHAVE_OPERACAO_AUSENTE": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "Informe o cabeçalho Idempotency-Key, com 1 a 100 caracteres.",
+                      "status": 400,
+                      "codigo": "CHAVE_OPERACAO_AUSENTE",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "TIPO_INVALIDO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "O tipo deve ser CREDITO ou DEBITO.",
+                      "status": 400,
+                      "codigo": "TIPO_INVALIDO",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "VALOR_INVALIDO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "O valor é obrigatório, em número decimal, maior que zero e de até 999999999999.99.",
+                      "status": 400,
+                      "codigo": "VALOR_INVALIDO",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "VALOR_COM_PRECISAO_EXCESSIVA": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "O valor deve ter no máximo duas casas decimais. Ele não é arredondado.",
+                      "status": 400,
+                      "codigo": "VALOR_COM_PRECISAO_EXCESSIVA",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "DATA_FUTURA": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "A data efetiva não pode ser posterior à data atual em America/Sao_Paulo.",
+                      "status": 400,
+                      "codigo": "DATA_FUTURA",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "PEDIDO_INVALIDO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "O pedido não pôde ser lido.",
+                      "status": 400,
+                      "codigo": "PEDIDO_INVALIDO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem credencial válida: ausente, expirada, adulterada ou de outro serviço. Use o botão **Authorize**.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A credencial é válida, mas não tem a permissão ou não identifica um comerciante.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A chave já foi usada com outro pedido.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "CONFLITO_DE_OPERACAO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                      "title": "Esta Idempotency-Key já identifica uma operação com outros dados. Nada foi registrado.",
+                      "status": 409,
+                      "codigo": "CONFLITO_DE_OPERACAO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha inesperada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "ERRO_INTERNO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                      "title": "Erro inesperado.",
+                      "status": 500,
+                      "codigo": "ERRO_INTERNO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco fora do ar ou espera esgotada. A escrita pode ter sido confirmada: repita com a mesma chave.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "SERVICO_INDISPONIVEL": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+                      "title": "Serviço indisponível no momento. Repita o pedido com a mesma identificação.",
+                      "status": 503,
+                      "codigo": "SERVICO_INDISPONIVEL",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Lançamentos"
+        ],
+        "summary": "Consultar lançamentos por período",
+        "description": "Requer a permissão `lancamentos:ler`. Os lançamentos estornados e os estornos aparecem lado a lado. A ordem é por data efetiva e, no mesmo dia, pela ordem de registro.",
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": true,
+            "description": "Primeiro dia, inclusive, no formato AAAA-MM-DD.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "fim",
+            "in": "query",
+            "required": true,
+            "description": "Último dia, inclusive. Para um só dia, repita o valor de `inicio`.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "description": "Itens por página.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Valor de `proximoCursor` da página anterior. Vazio na primeira.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de lançamentos. Período sem movimento devolve lista vazia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaDeLancamentos"
+                },
+                "example": {
+                  "itens": [
+                    {
+                      "id": "0199a000-0000-7000-8000-000000000001",
+                      "tipo": "CREDITO",
+                      "valor": 150.0,
+                      "dataEfetiva": "2026-12-01",
+                      "descricao": "Venda no balcão",
+                      "registradoEm": "2026-12-01T13:00:00.120456Z",
+                      "situacao": "ESTORNADO",
+                      "estornoDe": null,
+                      "estornadoPor": "0199a000-0000-7000-8000-000000000002"
+                    },
+                    {
+                      "id": "0199a000-0000-7000-8000-000000000002",
+                      "tipo": "DEBITO",
+                      "valor": 150.0,
+                      "dataEfetiva": "2026-12-01",
+                      "descricao": null,
+                      "registradoEm": "2026-12-01T14:00:00.120456Z",
+                      "situacao": "LANCAMENTO_DE_ESTORNO",
+                      "estornoDe": "0199a000-0000-7000-8000-000000000001",
+                      "estornadoPor": null
+                    }
+                  ],
+                  "proximoCursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Período ou paginação inválidos.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "PERIODO_INVALIDO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "Informe inicio e fim no formato AAAA-MM-DD, com inicio até fim.",
+                      "status": 400,
+                      "codigo": "PERIODO_INVALIDO",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "PEDIDO_INVALIDO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "O limite vai de 1 a 200, e o cursor deve ser o devolvido pela página anterior.",
+                      "status": 400,
+                      "codigo": "PEDIDO_INVALIDO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem credencial válida: ausente, expirada, adulterada ou de outro serviço. Use o botão **Authorize**.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A credencial é válida, mas não tem a permissão ou não identifica um comerciante.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha inesperada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "ERRO_INTERNO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                      "title": "Erro inesperado.",
+                      "status": 500,
+                      "codigo": "ERRO_INTERNO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco fora do ar ou espera esgotada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "SERVICO_INDISPONIVEL": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+                      "title": "Serviço indisponível no momento. Repita o pedido com a mesma identificação.",
+                      "status": 503,
+                      "codigo": "SERVICO_INDISPONIVEL",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lancamentos/{id}": {
+      "get": {
+        "tags": [
+          "Lançamentos"
+        ],
+        "summary": "Consultar um lançamento",
+        "description": "Requer a permissão `lancamentos:ler`. Traz a situação atual.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador recebido no registro ou na consulta.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "O lançamento, com a situação atual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoConsultado"
+                },
+                "example": {
+                  "id": "0199a000-0000-7000-8000-000000000001",
+                  "tipo": "CREDITO",
+                  "valor": 150.0,
+                  "dataEfetiva": "2026-12-01",
+                  "descricao": "Venda no balcão",
+                  "registradoEm": "2026-12-01T13:00:00.120456Z",
+                  "situacao": "ESTORNADO",
+                  "estornoDe": null,
+                  "estornadoPor": "0199a000-0000-7000-8000-000000000002"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem credencial válida: ausente, expirada, adulterada ou de outro serviço. Use o botão **Authorize**.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A credencial é válida, mas não tem a permissão ou não identifica um comerciante.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não existe **ou** pertence a outro comerciante. As duas respostas são iguais.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "LANCAMENTO_NAO_ENCONTRADO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+                      "title": "Lançamento não encontrado.",
+                      "status": 404,
+                      "codigo": "LANCAMENTO_NAO_ENCONTRADO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha inesperada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "ERRO_INTERNO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                      "title": "Erro inesperado.",
+                      "status": 500,
+                      "codigo": "ERRO_INTERNO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco fora do ar ou espera esgotada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "SERVICO_INDISPONIVEL": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+                      "title": "Serviço indisponível no momento. Repita o pedido com a mesma identificação.",
+                      "status": 503,
+                      "codigo": "SERVICO_INDISPONIVEL",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lancamentos/{id}/estorno": {
+      "post": {
+        "tags": [
+          "Lançamentos"
+        ],
+        "summary": "Estornar um lançamento",
+        "description": "Requer a permissão `lancamentos:escrever`. O estorno é integral e único, sem corpo. Ele tem o tipo oposto e o mesmo valor e data efetiva do original, que é preservado. Nenhum dos dois conta no saldo.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identificador recebido no registro ou na consulta.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Identifica a operação, com 1 a 100 caracteres. **Use um valor novo para cada operação**, por exemplo `venda-1`. Repetir a chave com o mesmo pedido devolve o resultado original, sem gravar de novo. Com pedido diferente, a resposta é 409.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Estorno confirmado. O reenvio com a mesma chave recebe exatamente esta resposta.",
+            "headers": {
+              "Location": {
+                "description": "Endereço de consulta do lançamento.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "`true` só quando a resposta é a de uma operação já confirmada antes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LancamentoRegistrado"
+                },
+                "example": {
+                  "id": "0199a000-0000-7000-8000-000000000002",
+                  "tipo": "DEBITO",
+                  "valor": 150.0,
+                  "dataEfetiva": "2026-12-01",
+                  "descricao": null,
+                  "registradoEm": "2026-12-01T14:00:00.120456Z",
+                  "situacao": "LANCAMENTO_DE_ESTORNO",
+                  "estornoDe": "0199a000-0000-7000-8000-000000000001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta a chave da operação.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "CHAVE_OPERACAO_AUSENTE": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "Informe o cabeçalho Idempotency-Key, com 1 a 100 caracteres.",
+                      "status": 400,
+                      "codigo": "CHAVE_OPERACAO_AUSENTE",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem credencial válida: ausente, expirada, adulterada ou de outro serviço. Use o botão **Authorize**.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A credencial é válida, mas não tem a permissão ou não identifica um comerciante.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não existe **ou** pertence a outro comerciante.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "LANCAMENTO_NAO_ENCONTRADO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+                      "title": "Lançamento não encontrado.",
+                      "status": 404,
+                      "codigo": "LANCAMENTO_NAO_ENCONTRADO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A regra de estorno ou a chave impede a operação.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "LANCAMENTO_JA_ESTORNADO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                      "title": "O lançamento já foi estornado.",
+                      "status": 409,
+                      "codigo": "LANCAMENTO_JA_ESTORNADO",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "ESTORNO_NAO_PODE_SER_ESTORNADO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                      "title": "Um estorno não pode ser estornado. Registre um novo lançamento.",
+                      "status": 409,
+                      "codigo": "ESTORNO_NAO_PODE_SER_ESTORNADO",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "CONFLITO_DE_OPERACAO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                      "title": "Esta Idempotency-Key já identifica uma operação com outros dados. Nada foi registrado.",
+                      "status": 409,
+                      "codigo": "CONFLITO_DE_OPERACAO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha inesperada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "ERRO_INTERNO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                      "title": "Erro inesperado.",
+                      "status": 500,
+                      "codigo": "ERRO_INTERNO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco fora do ar ou espera esgotada. A escrita pode ter sido confirmada: repita com a mesma chave.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "SERVICO_INDISPONIVEL": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+                      "title": "Serviço indisponível no momento. Repita o pedido com a mesma identificação.",
+                      "status": 503,
+                      "codigo": "SERVICO_INDISPONIVEL",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "comerciante": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Cole o token (JWT) emitido pelo Keycloak para o comerciante, sem a palavra Bearer."
+      }
+    },
+    "schemas": {
+      "PedidoDeLancamento": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tipo",
+          "valor"
+        ],
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "CREDITO",
+              "DEBITO"
+            ]
+          },
+          "valor": {
+            "type": "number",
+            "description": "Maior que zero, até 999999999999.99, com no máximo duas casas. Não é arredondado."
+          },
+          "dataEfetiva": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Opcional. Sem ela, vale a data atual em America/Sao_Paulo. Não pode ser futura."
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
+      "LancamentoRegistrado": {
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "valor",
+          "dataEfetiva",
+          "descricao",
+          "registradoEm",
+          "situacao",
+          "estornoDe"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "CREDITO",
+              "DEBITO"
+            ]
+          },
+          "valor": {
+            "type": "number",
+            "description": "Sempre com duas casas na resposta. O navegador pode mostrar 150.00 como 150."
+          },
+          "dataEfetiva": {
+            "type": "string",
+            "format": "date",
+            "description": "Dia em que o lançamento conta no saldo."
+          },
+          "descricao": {
+            "type": "string",
+            "nullable": true
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Momento do registro, em UTC."
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "LANCAMENTO_DE_ESTORNO"
+            ],
+            "description": "Situação no momento da confirmação. Não muda em reenvios. A situação atual está na consulta."
+          },
+          "estornoDe": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Em um estorno, o id do lançamento original."
+          }
+        }
+      },
+      "LancamentoConsultado": {
+        "type": "object",
+        "required": [
+          "id",
+          "tipo",
+          "valor",
+          "dataEfetiva",
+          "descricao",
+          "registradoEm",
+          "situacao",
+          "estornoDe",
+          "estornadoPor"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "CREDITO",
+              "DEBITO"
+            ]
+          },
+          "valor": {
+            "type": "number",
+            "description": "Sempre com duas casas na resposta. O navegador pode mostrar 150.00 como 150."
+          },
+          "dataEfetiva": {
+            "type": "string",
+            "format": "date",
+            "description": "Dia em que o lançamento conta no saldo."
+          },
+          "descricao": {
+            "type": "string",
+            "nullable": true
+          },
+          "registradoEm": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Momento do registro, em UTC."
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "ATIVO",
+              "ESTORNADO",
+              "LANCAMENTO_DE_ESTORNO"
+            ],
+            "description": "Situação atual."
+          },
+          "estornoDe": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Em um estorno, o id do lançamento original."
+          },
+          "estornadoPor": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Em um lançamento estornado, o id do estorno."
+          }
+        }
+      },
+      "PaginaDeLancamentos": {
+        "type": "object",
+        "required": [
+          "itens",
+          "proximoCursor"
+        ],
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LancamentoConsultado"
+            }
+          },
+          "proximoCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nulo na última página."
+          }
+        }
+      },
+      "Erro": {
+        "type": "object",
+        "description": "Formato de todos os erros (RFC 9457).",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Motivo, para leitura humana."
+          },
+          "status": {
+            "type": "integer"
+          },
+          "codigo": {
+            "type": "string",
+            "description": "Código estável, para uso por programas. Ausente em 401 e 403."
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Identificador para localizar o pedido nos registros técnicos."
+          }
+        }
+      }
+    }
+  }
+}

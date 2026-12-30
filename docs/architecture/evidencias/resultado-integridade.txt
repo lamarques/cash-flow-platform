@@ -1,0 +1,29 @@
+PostgreSQL 18.7 | semente 20261228
+E1. Ordem de confirmação
+  [ok] controle: a sequência comum perde o registro atrasado
+  [ok] com a sequência controlada, o segundo registro espera o primeiro
+  [ok] o leitor não vê o registro ainda não confirmado
+  [ok] desistência não deixa lacuna: sequência 1
+E2. Escrita concorrente, dois consumidores e quedas simuladas
+  [ok] recuperou o atraso com a escrita em andamento: 10077 acumulados, escrita a 85/s, 3.0 s
+  [ok] nenhum erro inesperado
+  [ok] todo registro confirmado está no histórico, uma vez: 11785
+  [ok] sequência sem lacunas
+  [ok] estorno sempre depois do original: 2605 estornos
+  [ok] cursor no limite seguro
+  [ok] totais iguais ao recálculo independente: 140 dias conferidos
+  [ok] a situação 'antes' ocorreu: 47
+  [ok] a situação 'depois' ocorreu: 52
+  [ok] a situação 'descartadas' ocorreu: 438
+  [ok] a situação 'reenvios' ocorreu: 925
+  [ok] a situação 'estornos_recusados' ocorreu: 462
+  [ok] a situação 'desistencias' ocorreu: 476
+E3. Movimento defeituoso e reconstrução
+  [ok] página com lacuna é recusada, sem alterar cursor nem totais
+  [ok] a retomada aplica os dois movimentos
+  [ok] a reconstrução do zero chega aos mesmos totais: 11787 movimentos em 1.7 s
+  [ok] valor 10.005 recusado sem arredondar pelo banco
+  [ok] valor 0 recusado sem arredondar pelo banco
+  [ok] valor -1 recusado sem arredondar pelo banco
+  [ok] valor 10.00 aceito pelo banco
+RESULTADO: tudo ok

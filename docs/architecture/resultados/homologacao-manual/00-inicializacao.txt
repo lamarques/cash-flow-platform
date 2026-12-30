@@ -1,0 +1,28 @@
+29/12/2026 — Inicialização local pelo responsável (excertos da saída fornecida; prompt e caminho do clone omitidos).
+
+$ docker compose -p cash-flow stop
+[+] stop 6/6
+ ✔ Container cash-flow-consolidado-api-1 Stopped
+ ✔ Container cash-flow-testes-db-1       Stopped
+ ✔ Container cash-flow-identidade-1      Stopped
+ ✔ Container cash-flow-lancamentos-api-1 Stopped
+ ✔ Container cash-flow-consolidado-db-1  Stopped
+ ✔ Container cash-flow-lancamentos-db-1  Stopped
+
+$ docker compose -p cash-flow-demonstracao \
+  -f docker-compose.yml \
+  -f docker-compose.demonstracao.yml \
+  up -d --build --wait
+[+] Building 23.0s (20/20) FINISHED
+[... etapas intermediárias de build omitidas ...]
+[+] up 10/10
+ ✔ Image cash-flow-demonstracao-consolidado-api       Built       21.2s
+ ✔ Image cash-flow-demonstracao-lancamentos-api       Built       21.3s
+ ✔ Network cash-flow-demonstracao_default             Created      0.1s
+ ✔ Volume cash-flow-demonstracao_consolidado-dados    Created      0.0s
+ ✔ Volume cash-flow-demonstracao_lancamentos-dados    Created      0.0s
+ ✔ Container cash-flow-demonstracao-lancamentos-db-1  Healthy      8.3s
+ ✔ Container cash-flow-demonstracao-identidade-1      Healthy     36.8s
+ ✔ Container cash-flow-demonstracao-consolidado-db-1  Healthy      8.3s
+ ✔ Container cash-flow-demonstracao-consolidado-api-1 Healthy     13.0s
+ ✔ Container cash-flow-demonstracao-lancamentos-api-1 Healthy     11.0s

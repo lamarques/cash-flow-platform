@@ -1,0 +1,14 @@
+PostgreSQL 18.7
+E4. Custo da sequência controlada (commit síncrono)
+registro_seq.sql conexoes=1                1224/s  media 0.8 ms
+registro_seq.sql conexoes=8                1667/s  media 4.8 ms
+registro_seq.sql conexoes=32               1574/s  media 20.3 ms
+registro_comum.sql conexoes=1              1752/s  media 0.6 ms
+registro_comum.sql conexoes=8              7641/s  media 1.0 ms
+registro_comum.sql conexoes=32             9622/s  media 3.3 ms
+E5. Saldo acumulado: A soma o razão, B guarda o acumulado, C soma os totais por dia
+saldo_a_razao.sql a 50/s       n=983 p50=13.1 p95=22.8 max=40.4 ms
+saldo_c_dias.sql a 50/s        n=1037 p50=1.8 p95=2.3 max=5.1 ms
+saldo_c_dias.sql a 100/s       n=1951 p50=1.6 p95=2.1 max=3.9 ms
+retro_b_acumulado.sql a 10/s   n=220 p50=15.5 p95=27.4 max=37.4 ms
+retro_c_dias.sql a 10/s        n=193 p50=1.7 p95=3.1 max=22.0 ms

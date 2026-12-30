@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Plataforma.Web/Plataforma.Web.csproj" />
+  </ItemGroup>
+</Project>

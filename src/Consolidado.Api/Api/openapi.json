@@ -1,0 +1,264 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Serviço do Consolidado",
+    "version": "v1",
+    "description": "Saldo diário consolidado.\n\n**Como usar**\n\n1. Obtenha o token de um comerciante no terminal. Ele vale 15 minutos. O README e o roteiro de homologação trazem os comandos para PowerShell e Bash.\n2. Clique em **Authorize**, cole só o token, sem a palavra `Bearer`, e confirme.\n3. Abra uma operação, clique em **Try it out**, preencha e clique em **Execute**. O pedido vai para a API real e grava dados.\n\n**Para trocar de comerciante**, clique em **Authorize**, depois em **Logout**, e cole o outro token. O comerciante vem sempre do token, e nenhum pedido permite escolhê-lo. Ao recarregar a página, o token é esquecido. O comando `curl` mostrado em cada resposta contém o token: não o publique.\n\nRegistro e estorno estão no outro serviço: [Lançamentos](http://localhost:5001/swagger). O mesmo token serve nos dois, mas precisa ser informado em cada página."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Este serviço, a API real"
+    }
+  ],
+  "security": [
+    {
+      "comerciante": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Consolidado"
+    }
+  ],
+  "paths": {
+    "/v1/consolidados/{data}": {
+      "get": {
+        "tags": [
+          "Consolidado"
+        ],
+        "summary": "Consultar o saldo de um dia",
+        "description": "Requer a permissão `consolidado:ler`. Um lançamento confirmado costuma aparecer em cerca de 1 segundo. Dia sem movimento responde 200, com totais zerados e o saldo anterior.",
+        "parameters": [
+          {
+            "name": "data",
+            "in": "path",
+            "required": true,
+            "description": "Dia, no formato AAAA-MM-DD.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldo do dia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelatorioDiario"
+                },
+                "example": {
+                  "data": "2026-12-01",
+                  "saldoAnterior": 200.0,
+                  "totalCreditos": 150.0,
+                  "totalDebitos": 30.0,
+                  "resultadoDoDia": 120.0,
+                  "saldoAcumulado": 320.0,
+                  "ultimaSincronizacao": "2026-12-01T20:15:04.002Z",
+                  "aviso": "Movimentos confirmados podem ainda não constar deste saldo."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Data fora do formato.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "DATA_INVALIDA": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+                      "title": "A data deve estar no formato AAAA-MM-DD.",
+                      "status": 400,
+                      "codigo": "DATA_INVALIDA",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem credencial válida: ausente, expirada, adulterada ou de outro serviço. Use o botão **Authorize**.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A credencial é válida, mas não tem a permissão ou não identifica um comerciante.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "traceId": "00-…"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha inesperada.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "ERRO_INTERNO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+                      "title": "Erro inesperado.",
+                      "status": 500,
+                      "codigo": "ERRO_INTERNO",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Primeira sincronização ou reconstrução em andamento, ou banco fora do ar.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "examples": {
+                  "CONSOLIDADO_EM_CONSTRUCAO": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+                      "title": "O consolidado ainda não alcançou os lançamentos confirmados. Um saldo parcial seria incorreto. Tente em instantes.",
+                      "status": 503,
+                      "codigo": "CONSOLIDADO_EM_CONSTRUCAO",
+                      "traceId": "00-…"
+                    }
+                  },
+                  "SERVICO_INDISPONIVEL": {
+                    "value": {
+                      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+                      "title": "Serviço indisponível no momento. Repita o pedido com a mesma identificação.",
+                      "status": 503,
+                      "codigo": "SERVICO_INDISPONIVEL",
+                      "traceId": "00-…"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos até tentar de novo, durante a construção.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "comerciante": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Cole o token (JWT) emitido pelo Keycloak para o comerciante, sem a palavra Bearer."
+      }
+    },
+    "schemas": {
+      "RelatorioDiario": {
+        "type": "object",
+        "required": [
+          "data",
+          "saldoAnterior",
+          "totalCreditos",
+          "totalDebitos",
+          "resultadoDoDia",
+          "saldoAcumulado",
+          "ultimaSincronizacao",
+          "aviso"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "saldoAnterior": {
+            "type": "number",
+            "description": "Saldo acumulado até o dia anterior."
+          },
+          "totalCreditos": {
+            "type": "number",
+            "description": "Créditos ativos do dia."
+          },
+          "totalDebitos": {
+            "type": "number",
+            "description": "Débitos ativos do dia."
+          },
+          "resultadoDoDia": {
+            "type": "number",
+            "description": "Créditos menos débitos."
+          },
+          "saldoAcumulado": {
+            "type": "number",
+            "description": "Saldo anterior mais o resultado do dia."
+          },
+          "ultimaSincronizacao": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Última vez em que o Consolidado alcançou os lançamentos. Não garante que todos já constem."
+          },
+          "aviso": {
+            "type": "string"
+          }
+        }
+      },
+      "Erro": {
+        "type": "object",
+        "description": "Formato de todos os erros (RFC 9457).",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Motivo, para leitura humana."
+          },
+          "status": {
+            "type": "integer"
+          },
+          "codigo": {
+            "type": "string",
+            "description": "Código estável, para uso por programas. Ausente em 401 e 403."
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Identificador para localizar o pedido nos registros técnicos."
+          }
+        }
+      }
+    }
+  }
+}
