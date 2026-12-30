@@ -113,3 +113,36 @@ Transfer-Encoding: chunked
 {"data":"2026-12-30","saldoAnterior":70.00,"totalCreditos":80.00,"totalDebitos":0.00,"resultadoDoDia":80.00,"saldoAcumulado":150.00,"ultimaSincronizacao":"2026-12-30T17:44:15.461019Z","aviso":"Movimentos confirmados podem ainda não constar deste saldo."}
 
 A saída comprova o estado recuperado da massa manual. Não houve medição exata do intervalo entre a religação e a consolidação do lançamento neste ensaio.
+
+6. Confirmação adicional de versão e idempotência (30/12/2026)
+
+git rev-parse HEAD
+05e99cde4a2a4e38cd9c88f6e0d809524508b67c
+git status --short
+[sem saída]
+
+POST http://localhost:5001/v1/lancamentos
+Idempotency-Key: f5cd9dc9-dc9b-424e-a506-acb7ea648efc
+Content-Type: application/json
+{"tipo":"CREDITO","valor":150,"descricao":"Venda no balcão"}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Wed, 30 Dec 2026 17:57:19 GMT
+Server: Kestrel
+Location: /v1/lancamentos/01a2c372-feba-7cfb-9824-e0de92763b53
+Transfer-Encoding: chunked
+Idempotency-Replayed: true
+
+{"id":"01a2c372-feba-7cfb-9824-e0de92763b53","tipo":"CREDITO","valor":150.00,"dataEfetiva":"2026-12-29","descricao":"Venda no balcão","registradoEm":"2026-12-29T20:17:03.180656Z","situacao":"ATIVO","estornoDe":null}
+
+GET http://localhost:5002/v1/consolidados/2026-12-30
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Wed, 30 Dec 2026 17:57:27 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"data":"2026-12-30","saldoAnterior":70.00,"totalCreditos":80.00,"totalDebitos":0.00,"resultadoDoDia":80.00,"saldoAcumulado":150.00,"ultimaSincronizacao":"2026-12-30T17:57:32.287041Z","aviso":"Movimentos confirmados podem ainda não constar deste saldo."}
+
+O lançamento original já estava estornado, e o reenvio histórico devolveu o mesmo id, data de registro e situação da resposta inicial; o saldo não mudou. A árvore de trabalho informada pelo executor estava limpa.
