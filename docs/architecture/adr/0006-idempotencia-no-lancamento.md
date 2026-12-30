@@ -1,6 +1,6 @@
 # ADR-0006: identificação da operação gravada no lançamento
 
-Status: Aceito quanto ao direcionamento (DA-06), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
+Status: Aceito (DA-06). Direcionamento homologado por Rogério Lamarques em 29/12/2026; implementação homologada em 30/12/2026, conforme o [registro de homologação](../validacao-manual.md).
 
 ## Contexto
 

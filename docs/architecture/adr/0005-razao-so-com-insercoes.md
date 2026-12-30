@@ -1,6 +1,6 @@
 # ADR-0005: razão só com inserções e situação deduzida
 
-Status: Aceito quanto ao direcionamento (DA-05), homologado por Rogério Lamarques em 29/12/2026. Consolidação definitiva pendente da homologação formal.
+Status: Aceito (DA-05). Direcionamento homologado por Rogério Lamarques em 29/12/2026; implementação homologada em 30/12/2026, conforme o [registro de homologação](../validacao-manual.md).
 
 ## Contexto
 

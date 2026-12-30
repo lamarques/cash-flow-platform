@@ -217,7 +217,7 @@ Evoluções previstas: consolidação isolada por comerciante, métricas e alert
 | [Dados e contratos](docs/architecture/dados-e-contratos.md) | Modelo de dados, APIs e contrato de integração |
 | [Rastreabilidade](docs/architecture/rastreabilidade.md) | Do requisito ao teste |
 | [Homologação no navegador](docs/architecture/homologacao-no-navegador.md) | Roteiro com Swagger UI e resultados esperados |
-| [Validação manual](docs/architecture/validacao-manual.md) | Evidências dos cenários executados pelo responsável |
+| [Validação manual e homologação](docs/architecture/validacao-manual.md) | Evidências, limites e aceite formal de 30/12/2026 |
 | [Testes e resultados](docs/architecture/testes-e-resultados.md) | O que foi medido, em que condições e com que limites |
 | [Validação local](docs/architecture/validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 

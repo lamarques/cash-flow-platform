@@ -1,6 +1,6 @@
 # Drivers arquiteturais e avaliação de alternativas
 
-Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. A consolidação definitiva depende da homologação formal pelo responsável.
+Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. Em 30/12/2026, Rogério Lamarques homologou a solução para entrega e autorizou a integração à branch main, com as ressalvas descritas no [registro de homologação](validacao-manual.md).
 Este documento registra a avaliação que levou às decisões, feita antes da implementação. A solução está em [arquitetura.md](arquitetura.md), e o que foi medido nela, em [testes e resultados](testes-e-resultados.md).
 Fonte: [baseline de produto 1.0](../product/README.md) e o enunciado da Verity.
 

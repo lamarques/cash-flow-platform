@@ -63,4 +63,4 @@ Depois da queda, a conferência não encontrou lançamento ausente, divergente o
 
 ## 6. Situação da revisão
 
-A revisão independente da implementação foi **favorável**. A homologação formal cabe ao responsável pelo projeto e ainda não ocorreu. Este registro é evidência para essa decisão, e não a substitui.
+A revisão independente da implementação foi **favorável**. Na data deste ensaio, a homologação formal ainda estava pendente. Em 30/12/2026, Rogério Lamarques aprovou a solução para entrega e autorizou o merge, conforme o [registro de homologação manual](validacao-manual.md). Este registro é evidência para essa decisão, e não a substitui.

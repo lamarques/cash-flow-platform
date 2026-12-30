@@ -1,6 +1,6 @@
 # Arquitetura da Cash Flow Platform
 
-Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. A consolidação definitiva depende da homologação formal pelo responsável.
+Status: Direcionamento homologado por Rogério Lamarques em 29/12/2026, após parecer favorável da revisão independente. A revisão independente da implementação foi favorável. Em 30/12/2026, Rogério Lamarques homologou a solução para entrega e autorizou a integração à branch main, com as ressalvas descritas no [registro de homologação](validacao-manual.md).
 Data: 29/12/2026. Fonte de produto: [baseline 1.0](../product/README.md), commit `b9056ad`.
 
 | Documento | Conteúdo |
@@ -12,7 +12,7 @@ Data: 29/12/2026. Fonte de produto: [baseline 1.0](../product/README.md), commit
 | [Rastreabilidade](rastreabilidade.md) | Produto, arquitetura, critérios e testes |
 | [Testes e resultados](testes-e-resultados.md) | O que foi medido na solução, como e com que limites |
 | [Homologação no navegador](homologacao-no-navegador.md) | Roteiro funcional com Swagger UI |
-| [Validação manual](validacao-manual.md) | Resultados e evidências pessoais; parecer técnico favorável, aprovação formal pendente |
+| [Validação manual](validacao-manual.md) | Resultados, evidências pessoais e aceite formal em 30/12/2026, com ressalvas documentadas |
 | [Validação local](validacao-local.md) | A repetição dos testes pelo responsável, em outra máquina |
 | [Evidências preliminares](evidencias/README.md) | Experimentos anteriores à implementação |
 

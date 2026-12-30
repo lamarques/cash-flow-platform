@@ -1,12 +1,12 @@
 # Registro de homologação funcional manual
 
-**Situação:** principais cenários do roteiro concluídos em 29–30/12/2026; parecer técnico favorável, com uma ressalva de evidência inicial; homologação formal pendente.  
+**Situação:** homologada para entrega em 30/12/2026 por Rogério Lamarques, com parecer técnico favorável e as ressalvas de evidência descritas na seção 5; merge do PR #1 autorizado.  
 **Executor:** Rogério Lamarques, responsável pelo projeto.  
 **Data:** 29 e 30/12/2026.  
 **Candidata de referência:** `9572915` (código em `f9b9f8e`). Em 30/12, o executor confirmou `git rev-parse HEAD` = `05e99cde4a2a4e38cd9c88f6e0d809524508b67c` e `git status --short` vazio. A comparação entre `9572915`, `05e99cd` e `72fd17f` mostrou alterações exclusivamente documentais e de evidências, sem alterações no código, infraestrutura ou testes automatizados.  
 **Ambiente:** Linux, Docker Compose, projeto separado `cash-flow-demonstracao`, Swagger UI em navegador.
 
-Este é o registro dos testes executados pessoalmente pelo responsável, a partir das saídas do terminal e das capturas fornecidas por ele. Não substitui o [roteiro funcional](homologacao-no-navegador.md), os [testes automatizados e de carga](testes-e-resultados.md) nem o [registro de validação local da versão anterior](validacao-local.md). Os cenários sem comprovação direta ou parcial são identificados separadamente; as evidências não constituem aprovação formal da solução.
+Este é o registro dos testes executados pessoalmente pelo responsável, a partir das saídas do terminal e das capturas fornecidas por ele. Não substitui o [roteiro funcional](homologacao-no-navegador.md), os [testes automatizados e de carga](testes-e-resultados.md) nem o [registro de validação local da versão anterior](validacao-local.md). Os cenários sem comprovação direta ou parcial são identificados separadamente; as evidências fundamentam o aceite formal registrado na seção 5, sem substituir a decisão do responsável.
 
 ## 1. Preparação do ambiente
 
@@ -84,7 +84,11 @@ O roteiro foi adaptado à virada de data: o crédito de 80,00 ocorreu em 30/12, 
 - 15 dos 16 grupos MAN têm comprovação direta dos resultados registrados. MAN-009 permanece parcial: não há evidência direta da lista vazia e saldo integralmente zerado de A antes da primeira escrita. MAN-011 foi completado por reenvio adicional em 30/12; não há captura separada do reenvio pré-estorno (passo 4). A aprovação pelos testes automatizados não substitui a evidência manual não capturada.
 - O bloqueio de acesso sem token, os créditos e débitos, a rejeição de conflitos e dados inválidos, a retroatividade, o estorno, a separação entre comerciantes e o registro durante a falha seguido de recuperação foram verificados pessoalmente no ambiente local.
 - O hash local foi confirmado no encerramento, sem arquivos modificados. A equivalência das árvores de código, configuração e testes com a candidata de referência foi conferida pela comparação dos commits. As observações são de um ambiente, de uma execução manual e da massa descrita, não uma prova de segurança exaustiva nem de desempenho sob carga.
-- O parecer técnico é favorável à homologação da candidata, com a ressalva de evidência inicial descrita. A homologação formal e o merge continuam sujeitos à aprovação do responsável.
+- O parecer técnico é favorável à homologação da candidata, com a ressalva de evidência inicial descrita.
+
+### Aceite formal — 30/12/2026
+
+Rogério Lamarques, arquiteto responsável e executor da homologação manual, autorizou a integração do [PR #1](https://github.com/lamarques/cash-flow-platform/pull/1) à branch `main` após o parecer favorável e a apresentação das ressalvas. A solução está homologada para entrega no escopo do desafio, com 15 dos 16 grupos MAN aprovados e MAN-009 parcialmente evidenciado; permanece a ausência de captura separada do passo 4. O aceite refere-se à implementação revisada e à massa de testes descrita, não a uma certificação de produção ou a uma aprovação pela Verity. O commit imediatamente anterior a esta formalização é `1e1a5630e8ff7c4a52533e7e001ad1cb6bb7d0f6`. A formalização altera somente documentação; não houve nova execução de testes pelo revisor nesta etapa.
 
 ## 6. Cuidados com as evidências
 
